@@ -1,0 +1,157 @@
+.settings-grid {
+  margin-top: 0.85rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.settings-direction {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.settings-direction-option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  color: #111827;
+  cursor: pointer;
+}
+
+.settings-direction-option input {
+  margin: 0;
+}
+
+.spacing-groups {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.spacing-group {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.65rem;
+  padding: 0.75rem;
+  background: #fafafa;
+}
+
+.spacing-group-head h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.spacing-group-head p {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.spacing-group-pairs {
+  margin-top: 0.65rem;
+}
+
+.spacing-group-pairs--multi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 0.55rem;
+}
+
+.spacing-group-pairs--single .spacing-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.spacing-group-pairs--single .spacing-pair-label {
+  flex: 0 0 5.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.spacing-group-pairs--single .spacing-pair-fields {
+  flex: 1;
+  max-width: 20rem;
+}
+
+.spacing-pair-fields {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.spacing-pair-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.spacing-pair-fields .number-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.spacing-pair-fields .number-field input {
+  width: 100%;
+  min-width: 3.25rem;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #111827;
+  background: #fff;
+}
+
+.number-field input {
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #111827;
+  background: #fff;
+}
+
+.font-settings-list {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.text-style-editor {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: #fafafa;
+}
+
+.text-style-editor summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.text-style-fields {
+  margin-top: 0.7rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.text-style-fields select {
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #111827;
+  background: #fff;
+}

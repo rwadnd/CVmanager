@@ -1,0 +1,55 @@
+.rich-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.rich-text-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.rich-text-input {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #111827;
+  background: #fff;
+}
+
+.rich-text-input:focus {
+  outline: 2px solid #c7d2fe;
+  border-color: #818cf8;
+}
+
+.list-row .rich-text-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-row .rich-text-input {
+  resize: vertical;
+  min-height: 3.25rem;
+}
+
+.rich-text-field--compact {
+  gap: 0.25rem;
+}
+
+.rich-text-field--compact .rich-text-input {
+  padding: 0.35rem 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+}
+
+.rich-text-field--compact .rich-text-input:focus {
+  outline: none;
+  background: #fff;
+  border: 1px solid #d1d5db;
+}

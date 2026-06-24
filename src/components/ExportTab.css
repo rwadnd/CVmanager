@@ -1,0 +1,97 @@
+.export-format-list {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.export-format-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.65rem;
+  background: #fafafa;
+  cursor: pointer;
+}
+
+.export-format-option.is-selected {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.export-format-option input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.export-format-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.export-format-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.export-format-ext {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.export-format-description {
+  font-size: 0.78rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.export-meta {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.export-meta-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.export-file-name {
+  display: block;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.45rem;
+  background: #f3f4f6;
+  font-size: 0.78rem;
+  color: #1f2937;
+  word-break: break-all;
+}
+
+.export-hint,
+.export-error {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.export-hint {
+  color: #6b7280;
+}
+
+.export-error {
+  color: #b91c1c;
+}
+
+.export-btn {
+  margin-top: 0.85rem;
+}

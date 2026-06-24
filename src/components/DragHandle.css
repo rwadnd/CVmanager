@@ -1,0 +1,27 @@
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #9ca3af;
+  cursor: grab;
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  letter-spacing: -0.08em;
+  line-height: 1;
+}
+
+.drag-handle:hover {
+  border-color: #d1d5db;
+  background: #f9fafb;
+  color: #4b5563;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
