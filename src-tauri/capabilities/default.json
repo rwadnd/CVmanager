@@ -9,8 +9,19 @@
     "fs:default",
     "fs:allow-write-file",
     "fs:allow-write-text-file",
+    "fs:allow-read-text-file",
     {
       "identifier": "fs:allow-write",
+      "allow": [
+        { "path": "$HOME/**" },
+        { "path": "$DOCUMENT/**" },
+        { "path": "$DOWNLOAD/**" },
+        { "path": "$DESKTOP/**" },
+        { "path": "$TEMP/**" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read",
       "allow": [
         { "path": "$HOME/**" },
         { "path": "$DOCUMENT/**" },

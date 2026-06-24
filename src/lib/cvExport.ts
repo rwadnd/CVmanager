@@ -1,14 +1,12 @@
-import html2canvas from 'html2canvas'
-import { jsPDF } from 'jspdf'
 import type { CvDocument, CvSection, CvTemplate, SubSection } from '../types/cv'
 import type { CustomFont } from '../types/fonts'
 import type { CvSettings } from '../types/settings'
 import { exportCvToWord } from './cvDocument'
+import { exportCvToPdf } from './cvPdf'
 import { parseInlineText, stripInlineMarkup } from './inlineTextFormat'
-import { getPageDimensions } from './pageSize'
 import { settingsToPageStyle } from './settingsStyle'
 import { documentLang, isRtl } from './textDirection'
-import { saveBlob, saveText } from './saveFile'
+import { saveText } from './saveFile'
 
 export type ExportFormatId = 'docx' | 'pdf' | 'txt' | 'html'
 
@@ -30,7 +28,7 @@ export const EXPORT_FORMATS: ExportFormatOption[] = [
     id: 'pdf',
     label: 'PDF',
     extension: '.pdf',
-    description: 'Fixed layout matching the live preview pages.',
+    description: 'Selectable text PDF with layout matching your CV settings.',
   },
   {
     id: 'txt',
@@ -76,7 +74,7 @@ export async function exportCv(
       await exportCvToWord(cv, settings, customFonts, `${baseName}.docx`)
       return
     case 'pdf':
-      await exportCvToPdf(settings, `${baseName}.pdf`)
+      await exportCvToPdf(cv, settings, customFonts, `${baseName}.pdf`)
       return
     case 'txt':
       downloadText(buildCvPlainText(cv), `${baseName}.txt`, 'text/plain;charset=utf-8')
@@ -84,56 +82,6 @@ export async function exportCv(
     case 'html':
       downloadText(buildCvHtml(cv, settings, customFonts), `${baseName}.html`, 'text/html;charset=utf-8')
       return
-  }
-}
-
-export async function exportCvToPdf(settings: CvSettings, fileName: string): Promise<void> {
-  const pages = Array.from(
-    document.querySelectorAll<HTMLElement>('.preview-page-wrap .preview-page'),
-  )
-
-  if (pages.length === 0) {
-    throw new Error('Preview is not ready. Open the preview pane and try again.')
-  }
-
-  const pageSize = settings.pageSize ?? 'a4'
-  const { widthMm, heightMm } = getPageDimensions(pageSize)
-  const previewPages = document.querySelector<HTMLElement>('.preview-pages')
-  const previousZoom = previewPages?.style.zoom ?? ''
-
-  if (previewPages) {
-    previewPages.style.zoom = '1'
-  }
-
-  try {
-    const pdf = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: [widthMm, heightMm],
-    })
-
-    for (let index = 0; index < pages.length; index += 1) {
-      const canvas = await html2canvas(pages[index], {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        logging: false,
-      })
-
-      const imageData = canvas.toDataURL('image/png')
-      if (index > 0) {
-        pdf.addPage([widthMm, heightMm], 'portrait')
-      }
-
-      pdf.addImage(imageData, 'PNG', 0, 0, widthMm, heightMm, undefined, 'FAST')
-    }
-
-    const pdfBlob = pdf.output('blob')
-    await saveBlob(pdfBlob, fileName)
-  } finally {
-    if (previewPages) {
-      previewPages.style.zoom = previousZoom
-    }
   }
 }
 

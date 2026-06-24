@@ -10,6 +10,7 @@ interface CvLibraryScreenProps {
   projects: CvProject[]
   onOpenProject: (projectId: string) => void
   onCreateProject: () => void
+  onImportProject: () => void
   onDeleteProject: (projectId: string) => void
   onRenameProject: (projectId: string, name: string) => void
 }
@@ -18,6 +19,7 @@ export function CvLibraryScreen({
   projects,
   onOpenProject,
   onCreateProject,
+  onImportProject,
   onDeleteProject,
   onRenameProject,
 }: CvLibraryScreenProps) {
@@ -36,9 +38,14 @@ export function CvLibraryScreen({
           <h1>CV Manager</h1>
           <p>Open a saved CV or start a new one. Settings are stored per CV; saved sections are shared.</p>
         </div>
-        <button type="button" className="cv-library-create-btn" onClick={onCreateProject}>
-          + New CV
-        </button>
+        <div className="cv-library-header-actions">
+          <button type="button" className="cv-library-import-btn" onClick={onImportProject}>
+            Import CV
+          </button>
+          <button type="button" className="cv-library-create-btn" onClick={onCreateProject}>
+            + New CV
+          </button>
+        </div>
       </header>
 
       {sortedProjects.length === 0 ? (

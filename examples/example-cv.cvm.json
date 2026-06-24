@@ -1,0 +1,319 @@
+{
+  "format": "cv-manager-project",
+  "formatVersion": 1,
+  "exportedAt": "2026-06-24T15:01:47.187Z",
+  "name": "RAVAD NADAM",
+  "cv": {
+    "header": {
+      "fullName": "RAVAD NADAM",
+      "title": "Software Engineer",
+      "contactItems": [
+        {
+          "id": "contact-email",
+          "text": "ravad.nadam@gmail.com",
+          "link": "mailto:nadam.ravad@outlook.com"
+        },
+        {
+          "id": "contact-phone",
+          "text": "+90 552 503 82 12",
+          "link": ""
+        },
+        {
+          "id": "contact-github",
+          "text": "Github",
+          "link": "https://github.com/rwadnd"
+        },
+        {
+          "id": "contact-location",
+          "text": "Şahinbey, Gaziantep, Türkiye",
+          "link": ""
+        }
+      ]
+    },
+    "sections": [
+      {
+        "id": "section-summary",
+        "header": "SUMMARY",
+        "enabled": true,
+        "subSections": [
+          {
+            "id": "sub-summary",
+            "type": "paragraph",
+            "text": "Software engineer with a strong foundation in full-stack development, system design, and applied AI. Experienced in building scalable web applications, real-time systems, and data-driven solutions. Currently focused on developing intelligent software products that combine robust engineering with practical machine learning."
+          }
+        ]
+      },
+      {
+        "id": "section-projects",
+        "header": "PROJECTS",
+        "enabled": true,
+        "subSections": [
+          {
+            "id": "sub-project-1",
+            "type": "entry",
+            "title": "ElderSense: AI-Powered Elderly Monitoring and Alert System",
+            "date": "September 2025",
+            "context": "Bachelor's Degree Senior Project.",
+            "bullets": [
+              "Designed and implemented a Raspberry Pi–based AI system using YOLOv11, OpenCV, and FastAPI to monitor elderly, with real-time detection of falls, fainting, and fire hazards and automated emergency alerts with high accuracy.",
+              "Delivered a functional prototype integrating computer vision models, backend server, camera setup, and customizable UI into a deployable, privacy-preserving solution for cost-effective and scalable elderly monitoring."
+            ]
+          },
+          {
+            "id": "sub-771c6098-1466-4d74-ab2c-4c8b3d2226c4",
+            "type": "entry",
+            "title": "Breast Cancer Diagnosis with Machine Learning and Streamlit",
+            "date": "Jun 2025",
+            "context": "As part of the AI Advanced Training at Milli Teknoloji Akademisi.",
+            "bullets": [
+              "Conducted comprehensive data analysis and preprocessing, followed by the implementation of both traditional machine learning algorithms and deep learning models to enhance classification performance.",
+              "Achieved over 96% classification accuracy and built a deployable tool to support breast cancer diagnostic decision-making.",
+              "Integrated all project components, including data analysis, preprocessing, modeling, and evaluation, into an interactive and user-friendly web application using Streamlit, enabling real-time input, visualization, and prediction."
+            ]
+          },
+          {
+            "id": "sub-f72c9791-6d95-4602-97a0-fcf9495bcbca",
+            "type": "entry",
+            "title": "Sectoral Similarity Analysis and Classification Model of Stocks",
+            "date": "Jan 2025",
+            "context": "A TÜBİTAK-assigned project aimed at classifying stocks based on sectoral similarities.",
+            "bullets": [
+              "Collected and pre-processed stock data, applied ML classification techniques, and used ML libraries like scikit-learn for analysis, feature engineering, and visualization, achieving 75% accuracy in predictions."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "section-83d4343b-9683-4910-84fa-037223446236",
+        "header": "Education",
+        "enabled": true,
+        "subSections": [
+          {
+            "id": "sub-d4c3d627-b5ac-4a2f-9a32-0d5cd5ef5a39",
+            "type": "header",
+            "text": "Hasan Kalyoncu University",
+            "date": "2022 - 2026"
+          },
+          {
+            "id": "sub-8981966c-9ccc-4d9b-83d6-d123f81cbe62",
+            "type": "line",
+            "text": "Bachelor of Software Engineering"
+          },
+          {
+            "id": "sub-156ae8f8-3692-467a-88eb-044cd6a2a5e8",
+            "type": "line",
+            "text": "GPA: 3.88/4.0"
+          }
+        ]
+      },
+      {
+        "id": "section-de7c5ec3-2106-4d9b-aa59-a36808533999",
+        "header": "Awards",
+        "enabled": true,
+        "subSections": [
+          {
+            "id": "sub-209e61d7-c898-43fa-b2b8-984233163f22",
+            "type": "entry",
+            "title": "Attracting Young Talent Contest 2nd Place",
+            "date": "Nov 2024",
+            "context": "European Union Scholarships",
+            "bullets": [
+              "I participated in a prestigious contest within the scope of EU Scholarships in Türkiye, where my project —a translation assistance application aimed at improving immigrants' lives— secured 2nd place among 13 entries for the best project idea, highlighting its innovation and impact."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "section-4f236eb6-9401-4e36-a747-ac8184d68ee0",
+        "header": "Skills",
+        "enabled": true,
+        "subSections": [
+          {
+            "id": "sub-c3f8c248-048f-4a8e-9fdd-3b74ae15e928",
+            "type": "paragraph",
+            "text": "**Core:** Data Processing and Analyses, Computer Vision, Automation, Project Management,  Full-Stack Web Development, Scalable Software Development, Resourcefulness, Problem-Solving, UI/UX Design, 3D Design"
+          },
+          {
+            "id": "sub-01ebfd79-243d-4161-8f54-4bbeb0171253",
+            "type": "paragraph",
+            "text": "**Technical:** Machine Learning and Deep Learning Libraries, OpenCV, Figma, Adobe Photoshop/Illustrator, Blender, Microsoft 365, C++, Python, JavaScript, React, React Native, CloudFlare Techstack"
+          }
+        ]
+      },
+      {
+        "id": "section-b6ab3036-b38e-42ba-87d1-7a5ce004b0b1",
+        "header": "PROFESSIONAL EXPERIENCE",
+        "enabled": true,
+        "subSections": [
+          {
+            "id": "sub-bdc45377-04f1-428f-84fb-8ae2dcce9346",
+            "type": "entry",
+            "title": "Saprotek",
+            "date": "Jan 2026 – Present",
+            "context": "Internship",
+            "bullets": [
+              "Began a professional career as a Software Engineer under the mentorship of a senior ERP specialist with 15+ years of experience.",
+              "Developed automation solutions and custom scripts to streamline business processes."
+            ]
+          },
+          {
+            "id": "sub-43e5e256-02a0-4424-98bd-6f464ac5e124",
+            "type": "entry",
+            "title": "Freelance Graphic Designer",
+            "date": "Jan 2018 – Present",
+            "context": "Freelance",
+            "bullets": [
+              "Utilized Software like Photoshop, Illustrator, and Figma to create captivating designs for more than 10 different clients from all around the globe.",
+              "Created over 20 unique product packages and their mock-ups within a two-month timeframe",
+              "Crafted 6 distinct certificate designs for a boot camp, serving more than 500 students.",
+              "Designed the UI/UX for two online payment mobile applications and created a WordPress landing page for one of them, handling both design and implementation."
+            ]
+          },
+          {
+            "id": "sub-b999c8e5-6487-4957-a35c-b6a8e65b5984",
+            "type": "entry",
+            "title": "IT Specialist",
+            "date": "Apr 2017 – Aug 2017",
+            "context": "Afrin Hospital | Afrin, Syria",
+            "bullets": [
+              "I took part in a social responsibility project as a full-time IT Specialist. I ensured a smooth working environment by managing the setup and maintenance of over seven electronic devices, including laptops, printers, and network equipment. Additionally, I took on a flexible position, assisting with data entry, managing data, and engaging directly with beneficiaries."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "section-a909def0-00c0-460e-89cf-601a081538ff",
+        "header": "Languages",
+        "enabled": true,
+        "subSections": [
+          {
+            "id": "sub-37fbe5f9-2651-406b-86a6-a5963a7eb1c0",
+            "type": "line",
+            "text": "**Arabic** (Native), **English **(C1), **Turkish **(B2)"
+          }
+        ]
+      }
+    ]
+  },
+  "settings": {
+    "pageSize": "a4",
+    "textDirection": "ltr",
+    "pageMargins": {
+      "top": 1,
+      "right": 1,
+      "bottom": 1,
+      "left": 1
+    },
+    "fonts": {
+      "name": {
+        "fontFamily": "Times New Roman",
+        "fontSize": 24,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "lineHeight": 1.1,
+        "letterSpacing": 0.02,
+        "color": "#2e2e2e"
+      },
+      "title": {
+        "fontFamily": "Arial",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "lineHeight": 1.15,
+        "letterSpacing": 0,
+        "color": "#1f2937"
+      },
+      "contact": {
+        "fontFamily": "Arial",
+        "fontSize": 11,
+        "fontWeight": "normal",
+        "fontStyle": "italic",
+        "lineHeight": 1.2,
+        "letterSpacing": 0,
+        "color": "#111827"
+      },
+      "sectionHeader": {
+        "fontFamily": "Arial",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "lineHeight": 1.65,
+        "letterSpacing": 0.03,
+        "color": "#303030"
+      },
+      "body": {
+        "fontFamily": "Calibri",
+        "fontSize": 12,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "lineHeight": 1.15,
+        "letterSpacing": 0,
+        "color": "#000000"
+      },
+      "entryTitle": {
+        "fontFamily": "Calibri",
+        "fontSize": 11,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "lineHeight": 1.15,
+        "letterSpacing": 0,
+        "color": "#000000"
+      },
+      "entryDate": {
+        "fontFamily": "Calibri",
+        "fontSize": 11,
+        "fontWeight": "normal",
+        "fontStyle": "italic",
+        "lineHeight": 1.15,
+        "letterSpacing": 0,
+        "color": "#5e5e5e"
+      },
+      "entryContext": {
+        "fontFamily": "Calibri",
+        "fontSize": 11,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "lineHeight": 1.15,
+        "letterSpacing": 0,
+        "color": "#404040"
+      },
+      "listItem": {
+        "fontFamily": "Calibri",
+        "fontSize": 12,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "lineHeight": 1.15,
+        "letterSpacing": 0,
+        "color": "#000000"
+      }
+    },
+    "spacing": {
+      "nameAfter": 4,
+      "titleAfter": 4,
+      "contactAfter": 4,
+      "sectionBefore": 12,
+      "sectionAfter": 6,
+      "headerBefore": 4,
+      "headerAfter": 2,
+      "lineBefore": 2,
+      "lineAfter": 2,
+      "paragraphBefore": 4,
+      "paragraphAfter": 4,
+      "contextBefore": 2,
+      "contextAfter": 5,
+      "bulletBefore": 4,
+      "bulletBetween": 5,
+      "bulletAfter": 11,
+      "separatorBefore": 5,
+      "separatorAfter": 4,
+      "sectionHeaderAfter": 6,
+      "sectionBodyBefore": 4,
+      "subSectionBefore": 13,
+      "entryContextAfter": 6,
+      "listItemAfter": 3,
+      "entryBefore": 6
+    }
+  },
+  "selectedTemplate": "modern",
+  "customFonts": []
+}

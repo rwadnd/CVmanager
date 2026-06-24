@@ -13,6 +13,7 @@ import type { CvDocument, CvHeader, CvSection, CvTemplate, SubSectionType } from
 import type { CustomFont } from '../types/fonts'
 import type { CvSettings } from '../types/settings'
 import type { CvProject } from '../types/cvProject'
+import type { ImportedCvProject } from '../lib/cvProjectImportExport'
 import '../App.css'
 
 const HISTORY_LIMIT = 10
@@ -33,6 +34,7 @@ interface CvEditorViewProps {
   onSavedSubSectionsChange: (subSections: SavedSubSectionTemplate[]) => void
   customFonts: CustomFont[]
   onCustomFontsChange: (fonts: CustomFont[]) => void
+  onImportProject: (data: ImportedCvProject, mode: 'new' | 'replace') => void
 }
 
 export function CvEditorView({
@@ -45,6 +47,7 @@ export function CvEditorView({
   onSavedSubSectionsChange,
   customFonts,
   onCustomFontsChange,
+  onImportProject,
 }: CvEditorViewProps) {
   const { cv, settings, selectedTemplate } = project
   const [, setUndoStack] = useState<EditorSnapshot[]>([])
@@ -436,6 +439,7 @@ export function CvEditorView({
       </aside>
       <aside className="pane pane-editor">
         <EditorPanel
+          project={project}
           cv={cv}
           settings={settings}
           selectedTemplate={selectedTemplate}
@@ -463,6 +467,7 @@ export function CvEditorView({
           customFonts={customFonts}
           onCustomFontsChange={updateCustomFonts}
           onTemplateChange={setTemplateWithHistory}
+          onImportProject={onImportProject}
         />
       </aside>
     </div>

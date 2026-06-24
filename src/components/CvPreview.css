@@ -154,7 +154,7 @@
 }
 
 .preview-page-measure {
-  height: auto;
+  height: auto !important;
   min-height: 0;
   overflow: visible;
   box-shadow: none;

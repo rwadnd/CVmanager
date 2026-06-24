@@ -1,14 +1,20 @@
 import { defaultSettings } from '../data/defaultSettings'
-import { createEmptyCvDocument } from './cvDefaults'
+import { getBundledDefaultSnapshot } from '../data/defaultProject'
+import {
+  cloneCvDocument,
+  cloneCvDocumentWithFreshIds,
+  createEmptyCvDocument,
+} from './cvDefaults'
 import { createId } from './id'
-import { loadPersistedCv, normalizeCvDocument } from './cvStorage'
-import { loadPersistedSettings, normalizeCvSettings } from './settingsStorage'
+import { normalizeCvDocument } from './cvStorage'
+import { normalizeCvSettings } from './settingsStorage'
 import { stripInlineMarkup } from './inlineTextFormat'
 import type { CvDocument, CvTemplate } from '../types/cv'
 import type { CvSettings } from '../types/settings'
 import type { CvProject } from '../types/cvProject'
 
 const PROJECTS_STORAGE_KEY = 'cv-manager.projects'
+const LEGACY_CV_STORAGE_KEY = 'cv-manager.cv'
 
 export function loadCvProjects(): CvProject[] {
   try {
@@ -22,30 +28,53 @@ export function loadCvProjects(): CvProject[] {
       }
     }
   } catch {
-    // fall through to legacy migration
+    // fall through
   }
 
-  return [createProjectFromLegacyStorage()]
+  if (window.localStorage.getItem(LEGACY_CV_STORAGE_KEY)) {
+    return [createProjectFromLegacyStorage()]
+  }
+
+  return [createEmptyCvProject()]
 }
 
 export function saveCvProjects(projects: CvProject[]): void {
   window.localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects))
 }
 
-export function createCvProject(options?: {
-  name?: string
-  cv?: CvDocument
-  settings?: CvSettings
-  selectedTemplate?: CvTemplate
-}): CvProject {
+/** Blank CV for the "+ New CV" action. */
+export function createEmptyCvProject(): CvProject {
   const now = new Date().toISOString()
 
   return {
     id: createId('cv'),
-    name: options?.name?.trim() || 'Untitled CV',
-    cv: options?.cv ?? createEmptyCvDocument(),
-    settings: options?.settings ?? defaultSettings,
-    selectedTemplate: options?.selectedTemplate ?? 'modern',
+    name: 'Untitled CV',
+    cv: createEmptyCvDocument(),
+    settings: structuredClone(defaultSettings),
+    selectedTemplate: 'modern',
+    createdAt: now,
+    updatedAt: now,
+  }
+}
+
+export function createCvProject(options: {
+  name?: string
+  cv: CvDocument
+  settings?: CvSettings
+  selectedTemplate?: CvTemplate
+  freshIds?: boolean
+}): CvProject {
+  const now = new Date().toISOString()
+  const freshIds = options.freshIds ?? true
+
+  const cv = freshIds ? cloneCvDocumentWithFreshIds(options.cv) : cloneCvDocument(options.cv)
+
+  return {
+    id: createId('cv'),
+    name: options.name?.trim() || 'Untitled CV',
+    cv,
+    settings: structuredClone(options.settings ?? defaultSettings),
+    selectedTemplate: options.selectedTemplate ?? 'modern',
     createdAt: now,
     updatedAt: now,
   }
@@ -87,15 +116,34 @@ export function getProjectSubtitle(project: CvProject): string {
 }
 
 function createProjectFromLegacyStorage(): CvProject {
-  const legacyCv = loadPersistedCv()
-  const legacySettings = loadPersistedSettings()
+  const legacyCv = normalizeCvDocument(
+    JSON.parse(window.localStorage.getItem(LEGACY_CV_STORAGE_KEY) ?? '{}') as Partial<CvDocument>,
+  )
+  const legacySettingsRaw = window.localStorage.getItem('cv-manager.settings')
+  let settings = getBundledDefaultSnapshot().settings
+  let selectedTemplate: CvTemplate = 'modern'
+
+  if (legacySettingsRaw) {
+    try {
+      const parsed = JSON.parse(legacySettingsRaw) as {
+        settings?: Partial<CvSettings>
+        selectedTemplate?: CvTemplate
+      }
+      settings = normalizeCvSettings(parsed.settings)
+      selectedTemplate = parsed.selectedTemplate === 'classic' ? 'classic' : 'modern'
+    } catch {
+      // keep bundled defaults
+    }
+  }
+
   const name = stripInlineMarkup(legacyCv.header.fullName).trim() || 'My CV'
 
   return createCvProject({
     name,
     cv: legacyCv,
-    settings: legacySettings.settings,
-    selectedTemplate: legacySettings.selectedTemplate,
+    settings,
+    selectedTemplate,
+    freshIds: false,
   })
 }
 

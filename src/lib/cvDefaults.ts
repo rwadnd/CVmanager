@@ -49,3 +49,27 @@ export function createSection(header = 'NEW SECTION'): CvSection {
     subSections: [],
   }
 }
+
+export function cloneCvDocument(cv: CvDocument): CvDocument {
+  return structuredClone(cv)
+}
+
+export function cloneCvDocumentWithFreshIds(cv: CvDocument): CvDocument {
+  return {
+    header: {
+      ...cv.header,
+      contactItems: cv.header.contactItems.map((item) => ({
+        ...item,
+        id: createId('contact'),
+      })),
+    },
+    sections: cv.sections.map((section) => ({
+      ...section,
+      id: createId('section'),
+      subSections: section.subSections.map((subSection) => ({
+        ...subSection,
+        id: createId('sub'),
+      })),
+    })),
+  }
+}

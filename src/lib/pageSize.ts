@@ -42,6 +42,35 @@ export function getPageDimensions(pageSize: PageSizeId): PageDimensions {
   return PAGE_SIZES[pageSize]
 }
 
+export function measurePageMarginPaddingPx(settings: {
+  pageMargins: { top: number; bottom: number; left: number; right: number }
+}): { top: number; bottom: number; left: number; right: number } {
+  if (typeof document === 'undefined') {
+    return { top: 0, bottom: 0, left: 0, right: 0 }
+  }
+
+  const probe = document.createElement('div')
+  probe.style.position = 'absolute'
+  probe.style.visibility = 'hidden'
+  probe.style.pointerEvents = 'none'
+  probe.style.paddingTop = `${settings.pageMargins.top}cm`
+  probe.style.paddingBottom = `${settings.pageMargins.bottom}cm`
+  probe.style.paddingLeft = `${settings.pageMargins.left}cm`
+  probe.style.paddingRight = `${settings.pageMargins.right}cm`
+  document.body.appendChild(probe)
+
+  const style = window.getComputedStyle(probe)
+  const margins = {
+    top: Number.parseFloat(style.paddingTop) || 0,
+    bottom: Number.parseFloat(style.paddingBottom) || 0,
+    left: Number.parseFloat(style.paddingLeft) || 0,
+    right: Number.parseFloat(style.paddingRight) || 0,
+  }
+
+  document.body.removeChild(probe)
+  return margins
+}
+
 export function measurePageSizePx(pageSize: PageSizeId = 'a4'): PageSizePx {
   const { widthMm, heightMm } = getPageDimensions(pageSize)
 

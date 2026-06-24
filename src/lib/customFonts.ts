@@ -77,11 +77,18 @@ export function collectUsedCustomFonts(
   settings: CvSettings,
   customFonts: readonly CustomFont[],
 ): CustomFont[] {
+  return collectReferencedCustomFonts(settings, customFonts).filter((font) => font.embeddable)
+}
+
+export function collectReferencedCustomFonts(
+  settings: CvSettings,
+  customFonts: readonly CustomFont[],
+): CustomFont[] {
   const usedNames = new Set(
     (Object.keys(settings.fonts) as TextStyleKey[]).map((key) => settings.fonts[key].fontFamily),
   )
 
-  return customFonts.filter((font) => usedNames.has(font.familyName) && font.embeddable)
+  return customFonts.filter((font) => usedNames.has(font.familyName))
 }
 
 export function fontFaceCss(font: CustomFont): string {

@@ -6,11 +6,19 @@ import type {
   SavedSectionTemplate,
   SavedSubSectionTemplate,
 } from './components/SavedContentTab'
-import { createCvProject,
+import {
+  createEmptyCvProject,
   loadCvProjects,
   saveCvProjects,
   touchCvProject,
 } from './lib/cvProjectStorage'
+import {
+  applyImportToProject,
+  createCvProjectFromImport,
+  mergeImportedCustomFonts,
+  pickAndImportCvProject,
+  type ImportedCvProject,
+} from './lib/cvProjectImportExport'
 import { loadCustomFonts, saveCustomFonts } from './lib/fontStorage'
 import { normalizeSubSection } from './lib/cvStorage'
 import type { CvProject } from './types/cvProject'
@@ -59,7 +67,7 @@ function App() {
   }
 
   const createProject = () => {
-    const project = createCvProject()
+    const project = createEmptyCvProject()
     setProjects((current) => [...current, project])
     setActiveProjectId(project.id)
     setScreen('editor')
@@ -91,6 +99,40 @@ function App() {
     setScreen('library')
   }
 
+  const importProject = (data: ImportedCvProject, mode: 'new' | 'replace') => {
+    setCustomFonts((current) => mergeImportedCustomFonts(current, data.customFonts))
+
+    if (mode === 'new') {
+      const project = createCvProjectFromImport(data)
+      setProjects((current) => [...current, project])
+      setActiveProjectId(project.id)
+      setScreen('editor')
+      return
+    }
+
+    if (!activeProjectId) {
+      return
+    }
+
+    setProjects((current) =>
+      current.map((project) =>
+        project.id === activeProjectId ? applyImportToProject(project, data) : project,
+      ),
+    )
+  }
+
+  const importProjectFromLibrary = async () => {
+    try {
+      const imported = await pickAndImportCvProject()
+      if (!imported) {
+        return
+      }
+      importProject(imported, 'new')
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Import failed.')
+    }
+  }
+
   if (screen === 'library') {
     return (
       <CvLibraryScreen
@@ -99,6 +141,7 @@ function App() {
         onCreateProject={createProject}
         onDeleteProject={deleteProject}
         onRenameProject={renameProject}
+        onImportProject={importProjectFromLibrary}
       />
     )
   }
@@ -111,6 +154,7 @@ function App() {
         onCreateProject={createProject}
         onDeleteProject={deleteProject}
         onRenameProject={renameProject}
+        onImportProject={importProjectFromLibrary}
       />
     )
   }
@@ -126,6 +170,7 @@ function App() {
       onSavedSubSectionsChange={setSavedSubSections}
       customFonts={customFonts}
       onCustomFontsChange={setCustomFonts}
+      onImportProject={importProject}
     />
   )
 }

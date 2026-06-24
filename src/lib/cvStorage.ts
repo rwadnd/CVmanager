@@ -1,4 +1,4 @@
-import { seedCv } from '../data/seedCv'
+import { defaultCv } from '../data/defaultCv'
 import type {
   ContactItem,
   CvDocument,
@@ -24,13 +24,13 @@ export function loadPersistedCv(): CvDocument {
   try {
     const raw = window.localStorage.getItem(CV_STORAGE_KEY)
     if (!raw) {
-      return seedCv
+      return defaultCv
     }
 
     const parsed = JSON.parse(raw) as Partial<CvDocument>
-    return mergeCvDocument(seedCv, parsed)
+    return mergeCvDocument(defaultCv, parsed)
   } catch {
-    return seedCv
+    return defaultCv
   }
 }
 
@@ -39,7 +39,7 @@ export function savePersistedCv(cv: CvDocument): void {
 }
 
 export function normalizeCvDocument(stored: Partial<CvDocument>): CvDocument {
-  return mergeCvDocument(seedCv, stored)
+  return mergeCvDocument(defaultCv, stored)
 }
 
 function mergeCvDocument(base: CvDocument, stored: Partial<CvDocument>): CvDocument {

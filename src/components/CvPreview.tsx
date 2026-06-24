@@ -70,6 +70,15 @@ export function CvPreview({ cv, settings, customFonts, onSettingsChange }: CvPre
     [settings, customFonts, pageWidthPx, pageHeightPx],
   )
 
+  const measurePageStyle = useMemo(
+    () => ({
+      ...settingsToPageStyle(settings, customFonts),
+      width: pageWidthPx,
+      minWidth: pageWidthPx,
+    }),
+    [settings, customFonts, pageWidthPx],
+  )
+
   useLayoutEffect(() => {
     const wrap = pageWrapRef.current
     if (!wrap) {
@@ -243,7 +252,7 @@ export function CvPreview({ cv, settings, customFonts, onSettingsChange }: CvPre
       <div className="preview-measure" ref={measureRef} aria-hidden="true">
         <div
           className={`preview-page preview-page-measure${rtl ? ' preview-page--rtl' : ''}`}
-          style={pageStyle}
+          style={measurePageStyle}
           dir={rtl ? 'rtl' : 'ltr'}
           lang={lang}
         >

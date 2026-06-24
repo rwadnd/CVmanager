@@ -18,6 +18,22 @@ export function saveCustomFonts(fonts: CustomFont[]): void {
   window.localStorage.setItem(CUSTOM_FONTS_STORAGE_KEY, JSON.stringify(fonts))
 }
 
+export function mergeCustomFonts(
+  existing: readonly CustomFont[],
+  imported: readonly CustomFont[],
+): CustomFont[] {
+  const merged = new Map(existing.map((font) => [font.familyName.toLowerCase(), font]))
+
+  for (const font of imported) {
+    const key = font.familyName.toLowerCase()
+    if (!merged.has(key)) {
+      merged.set(key, font)
+    }
+  }
+
+  return [...merged.values()]
+}
+
 function isValidCustomFont(value: unknown): value is CustomFont {
   if (!value || typeof value !== 'object') return false
   const font = value as CustomFont

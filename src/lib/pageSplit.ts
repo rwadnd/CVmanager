@@ -1,27 +1,10 @@
 import type { CvSettings } from '../types/settings'
-import { getPageDimensions } from './pageSize'
+import { measurePageMarginPaddingPx } from './pageSize'
 
-export function getPageContentHeightPx(settings: CvSettings): number {
-  const { widthMm, heightMm } = getPageDimensions(settings.pageSize ?? 'a4')
-  const probe = document.createElement('div')
-  probe.style.position = 'absolute'
-  probe.style.visibility = 'hidden'
-  probe.style.width = `${widthMm}mm`
-  probe.style.height = `${heightMm}mm`
-  probe.style.boxSizing = 'border-box'
-  probe.style.paddingTop = `${settings.pageMargins.top}cm`
-  probe.style.paddingBottom = `${settings.pageMargins.bottom}cm`
-  probe.style.paddingLeft = `${settings.pageMargins.left}cm`
-  probe.style.paddingRight = `${settings.pageMargins.right}cm`
-  document.body.appendChild(probe)
-
-  const style = window.getComputedStyle(probe)
-  const paddingTop = Number.parseFloat(style.paddingTop) || 0
-  const paddingBottom = Number.parseFloat(style.paddingBottom) || 0
-  const contentHeight = probe.clientHeight - paddingTop - paddingBottom
-
-  document.body.removeChild(probe)
-  return contentHeight
+/** Usable vertical space inside page margins (matches the rendered preview page). */
+export function getPageContentHeightPx(settings: CvSettings, pageHeightPx: number): number {
+  const { top, bottom } = measurePageMarginPaddingPx(settings)
+  return Math.max(1, pageHeightPx - top - bottom)
 }
 
 export function measureUnitBlockHeights(elements: HTMLElement[]): number[] {
@@ -29,17 +12,22 @@ export function measureUnitBlockHeights(elements: HTMLElement[]): number[] {
     return []
   }
 
-  const parent = elements[0].parentElement
-  if (!parent) {
-    return elements.map((element) => element.offsetHeight)
-  }
+  const rects = elements.map((element) => element.getBoundingClientRect())
 
   return elements.map((element, index) => {
     if (index < elements.length - 1) {
-      return elements[index + 1].offsetTop - element.offsetTop
+      const delta = rects[index + 1].top - rects[index].top
+      if (delta > 0.5) {
+        return delta
+      }
     }
 
-    return parent.scrollHeight - element.offsetTop
+    const height = rects[index].height
+    if (height > 0.5) {
+      return height
+    }
+
+    return element.offsetHeight
   })
 }
 
@@ -59,9 +47,11 @@ export function paginateElementIndices(
     const nextHeight = index < blockHeights.length - 1 ? blockHeights[index + 1] : 0
     const keepWithNext = elements[index].dataset.keepWithNext === 'true'
 
+    // Keep section/entry headers with the following block (matches Word keepNext).
     if (
       keepWithNext &&
       nextHeight > 0 &&
+      currentHeight > 0 &&
       groups[groups.length - 1].length > 0 &&
       currentHeight + height <= maxContentHeightPx &&
       currentHeight + height + nextHeight > maxContentHeightPx

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CvDocument, CvHeader, CvSection, CvTemplate, SubSectionType } from '../types/cv'
+import type { CvProject } from '../types/cvProject'
 import type { CvSettings } from '../types/settings'
 import type { CustomFont } from '../types/fonts'
 import {
@@ -11,6 +12,7 @@ import type { EditorExpansionState } from '../lib/editorExpansion'
 import { SectionsTab } from './SectionsTab'
 import { SettingsTab } from './SettingsTab'
 import { ExportTab } from './ExportTab'
+import type { ImportedCvProject } from '../lib/cvProjectImportExport'
 import {
   SavedContentTab,
   type SavedSectionTemplate,
@@ -21,6 +23,7 @@ import './EditorPanel.css'
 type EditorTab = 'sections' | 'saved' | 'export' | 'settings'
 
 interface EditorPanelProps {
+  project: CvProject
   cv: CvDocument
   settings: CvSettings
   selectedTemplate: CvTemplate
@@ -51,9 +54,11 @@ interface EditorPanelProps {
   customFonts: CustomFont[]
   onCustomFontsChange: (fonts: CustomFont[]) => void
   onTemplateChange: (template: CvTemplate) => void
+  onImportProject: (data: ImportedCvProject, mode: 'new' | 'replace') => void
 }
 
 export function EditorPanel({
+  project,
   cv,
   settings,
   selectedTemplate,
@@ -81,6 +86,7 @@ export function EditorPanel({
   customFonts,
   onCustomFontsChange,
   onTemplateChange,
+  onImportProject,
 }: EditorPanelProps) {
   const [activeTab, setActiveTab] = useState<EditorTab>('sections')
   const [expansion, setExpansion] = useState<EditorExpansionState>(createDefaultExpansionState)
@@ -170,11 +176,10 @@ export function EditorPanel({
         )}
         {activeTab === 'export' && (
           <ExportTab
-            cv={cv}
-            settings={settings}
+            project={{ ...project, name: projectName, cv, settings, selectedTemplate }}
             customFonts={customFonts}
-            selectedTemplate={selectedTemplate}
             onTemplateChange={onTemplateChange}
+            onImportProject={onImportProject}
           />
         )}
         {activeTab === 'saved' && (

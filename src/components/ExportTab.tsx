@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import type { CvDocument, CvTemplate } from '../types/cv'
+import type { CvTemplate } from '../types/cv'
 import type { CustomFont } from '../types/fonts'
-import type { CvSettings } from '../types/settings'
+import type { CvProject } from '../types/cvProject'
 import {
   EXPORT_FORMATS,
   canExportCv,
@@ -9,30 +9,40 @@ import {
   getCvExportBaseName,
   type ExportFormatId,
 } from '../lib/cvExport'
+import {
+  CV_PROJECT_FILE_EXTENSION,
+  exportCvProjectFile,
+  getCvProjectExportFileName,
+  pickAndImportCvProject,
+  type ImportedCvProject,
+} from '../lib/cvProjectImportExport'
 import './ExportTab.css'
 
 interface ExportTabProps {
-  cv: CvDocument
-  settings: CvSettings
+  project: CvProject
   customFonts: CustomFont[]
-  selectedTemplate: CvTemplate
   onTemplateChange: (template: CvTemplate) => void
+  onImportProject: (data: ImportedCvProject, mode: 'new' | 'replace') => void
 }
 
 export function ExportTab({
-  cv,
-  settings,
+  project,
   customFonts,
-  selectedTemplate,
   onTemplateChange,
+  onImportProject,
 }: ExportTabProps) {
+  const { cv, settings, selectedTemplate } = project
   const [selectedFormat, setSelectedFormat] = useState<ExportFormatId>('docx')
   const [isExporting, setIsExporting] = useState(false)
+  const [isExportingProject, setIsExportingProject] = useState(false)
+  const [isImporting, setIsImporting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [projectError, setProjectError] = useState<string | null>(null)
 
   const exportReady = canExportCv(cv)
   const selectedOption = EXPORT_FORMATS.find((format) => format.id === selectedFormat) ?? EXPORT_FORMATS[0]
   const fileName = `${getCvExportBaseName(cv, selectedTemplate)}${selectedOption.extension}`
+  const projectFileName = getCvProjectExportFileName(project)
 
   const handleExport = async () => {
     if (!exportReady || isExporting) {
@@ -48,6 +58,54 @@ export function ExportTab({
       setError(exportError instanceof Error ? exportError.message : 'Export failed.')
     } finally {
       setIsExporting(false)
+    }
+  }
+
+  const handleExportProject = async () => {
+    if (isExportingProject) {
+      return
+    }
+
+    setIsExportingProject(true)
+    setProjectError(null)
+
+    try {
+      await exportCvProjectFile(project, customFonts)
+    } catch (exportError) {
+      setProjectError(exportError instanceof Error ? exportError.message : 'Project export failed.')
+    } finally {
+      setIsExportingProject(false)
+    }
+  }
+
+  const handleImport = async (mode: 'new' | 'replace') => {
+    if (isImporting) {
+      return
+    }
+
+    if (mode === 'replace') {
+      const confirmed = window.confirm(
+        'Replace this CV with the imported file? Your current content and settings will be overwritten.',
+      )
+      if (!confirmed) {
+        return
+      }
+    }
+
+    setIsImporting(true)
+    setProjectError(null)
+
+    try {
+      const imported = await pickAndImportCvProject()
+      if (!imported) {
+        return
+      }
+
+      onImportProject(imported, mode)
+    } catch (importError) {
+      setProjectError(importError instanceof Error ? importError.message : 'Import failed.')
+    } finally {
+      setIsImporting(false)
     }
   }
 
@@ -106,6 +164,57 @@ export function ExportTab({
         >
           {isExporting ? 'Exporting…' : `Export ${selectedOption.label}`}
         </button>
+      </section>
+
+      <section className="section-card">
+        <div className="section-card-head">
+          <div>
+            <h2>Backup &amp; restore</h2>
+            <p>
+              Save or load the full CV project — content, formatting settings, template, and any
+              custom fonts used by this CV.
+            </p>
+          </div>
+        </div>
+
+        <div className="export-meta">
+          <span className="export-meta-label">Project file</span>
+          <code className="export-file-name">{projectFileName}</code>
+        </div>
+
+        <p className="export-hint">
+          Project files use the {CV_PROJECT_FILE_EXTENSION} format and can be moved between
+          devices or shared as a complete backup.
+        </p>
+
+        {projectError && <p className="export-error">{projectError}</p>}
+
+        <div className="project-backup-actions">
+          <button
+            type="button"
+            className="export-btn"
+            onClick={handleExportProject}
+            disabled={isExportingProject}
+          >
+            {isExportingProject ? 'Exporting…' : 'Export project file'}
+          </button>
+          <button
+            type="button"
+            className="export-btn export-btn--secondary"
+            onClick={() => handleImport('new')}
+            disabled={isImporting}
+          >
+            {isImporting ? 'Importing…' : 'Import as new CV'}
+          </button>
+          <button
+            type="button"
+            className="export-btn export-btn--secondary"
+            onClick={() => handleImport('replace')}
+            disabled={isImporting}
+          >
+            Replace this CV
+          </button>
+        </div>
       </section>
 
       <section className="section-card">

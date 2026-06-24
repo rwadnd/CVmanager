@@ -95,3 +95,33 @@
 .export-btn {
   margin-top: 0.85rem;
 }
+
+.project-backup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.project-backup-actions .export-btn {
+  margin-top: 0;
+}
+
+.project-backup-actions .export-btn:first-child {
+  margin-top: 0.85rem;
+}
+
+.export-btn--secondary {
+  background: #fff;
+  color: #1d4ed8;
+  border: 1px solid #93c5fd;
+}
+
+.export-btn--secondary:hover:not(:disabled) {
+  background: #eff6ff;
+}
+
+.export-btn--secondary:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  border-color: #e5e7eb;
+}
