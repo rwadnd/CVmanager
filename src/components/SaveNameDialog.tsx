@@ -6,8 +6,11 @@ interface SaveNameDialogProps {
   description?: string
   label?: string
   defaultName: string
+  groupLabel?: string
+  groupOptions?: string[]
+  defaultGroup?: string
   confirmLabel?: string
-  onConfirm: (name: string) => void
+  onConfirm: (name: string, group?: string) => void
   onCancel: () => void
 }
 
@@ -16,11 +19,15 @@ export function SaveNameDialog({
   description,
   label = 'Library name',
   defaultName,
+  groupLabel = 'Group',
+  groupOptions,
+  defaultGroup,
   confirmLabel = 'Save',
   onConfirm,
   onCancel,
 }: SaveNameDialogProps) {
   const [name, setName] = useState(defaultName)
+  const [group, setGroup] = useState(defaultGroup ?? groupOptions?.[0] ?? 'General')
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -34,7 +41,8 @@ export function SaveNameDialog({
       return
     }
 
-    onConfirm(trimmed)
+    const selectedGroup = group.trim() || 'General'
+    onConfirm(trimmed, selectedGroup)
   }
 
   return (
@@ -66,6 +74,18 @@ export function SaveNameDialog({
             }}
           />
         </label>
+        {groupOptions && groupOptions.length > 0 && (
+          <label className="field">
+            <span>{groupLabel}</span>
+            <select value={group} onChange={(event) => setGroup(event.target.value)}>
+              {groupOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="save-name-actions">
           <button type="button" className="save-name-cancel" onClick={onCancel}>
             Cancel

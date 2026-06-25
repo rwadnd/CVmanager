@@ -118,52 +118,53 @@ export function ExportTab({
             <p>Download your CV in the format that fits how you want to share it.</p>
           </div>
         </div>
+        <div className="section-card-body">
+          <div className="export-format-list">
+            {EXPORT_FORMATS.map((format) => (
+              <label
+                key={format.id}
+                className={`export-format-option ${selectedFormat === format.id ? 'is-selected' : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="export-format"
+                  value={format.id}
+                  checked={selectedFormat === format.id}
+                  onChange={() => setSelectedFormat(format.id)}
+                />
+                <div className="export-format-copy">
+                  <span className="export-format-label">
+                    {format.label}
+                    <span className="export-format-ext">{format.extension}</span>
+                  </span>
+                  <span className="export-format-description">{format.description}</span>
+                </div>
+              </label>
+            ))}
+          </div>
 
-        <div className="export-format-list">
-          {EXPORT_FORMATS.map((format) => (
-            <label
-              key={format.id}
-              className={`export-format-option ${selectedFormat === format.id ? 'is-selected' : ''}`}
-            >
-              <input
-                type="radio"
-                name="export-format"
-                value={format.id}
-                checked={selectedFormat === format.id}
-                onChange={() => setSelectedFormat(format.id)}
-              />
-              <div className="export-format-copy">
-                <span className="export-format-label">
-                  {format.label}
-                  <span className="export-format-ext">{format.extension}</span>
-                </span>
-                <span className="export-format-description">{format.description}</span>
-              </div>
-            </label>
-          ))}
+          <div className="export-meta">
+            <span className="export-meta-label">File name</span>
+            <code className="export-file-name">{fileName}</code>
+          </div>
+
+          {!exportReady && (
+            <p className="export-hint">
+              Add your name and at least one enabled section with content before exporting.
+            </p>
+          )}
+
+          {error && <p className="export-error">{error}</p>}
+
+          <button
+            type="button"
+            className="export-btn"
+            onClick={handleExport}
+            disabled={!exportReady || isExporting}
+          >
+            {isExporting ? 'Exporting…' : `Export ${selectedOption.label}`}
+          </button>
         </div>
-
-        <div className="export-meta">
-          <span className="export-meta-label">File name</span>
-          <code className="export-file-name">{fileName}</code>
-        </div>
-
-        {!exportReady && (
-          <p className="export-hint">
-            Add your name and at least one enabled section with content before exporting.
-          </p>
-        )}
-
-        {error && <p className="export-error">{error}</p>}
-
-        <button
-          type="button"
-          className="export-btn"
-          onClick={handleExport}
-          disabled={!exportReady || isExporting}
-        >
-          {isExporting ? 'Exporting…' : `Export ${selectedOption.label}`}
-        </button>
       </section>
 
       <section className="section-card">
@@ -176,44 +177,45 @@ export function ExportTab({
             </p>
           </div>
         </div>
+        <div className="section-card-body">
+          <div className="export-meta">
+            <span className="export-meta-label">Project file</span>
+            <code className="export-file-name">{projectFileName}</code>
+          </div>
 
-        <div className="export-meta">
-          <span className="export-meta-label">Project file</span>
-          <code className="export-file-name">{projectFileName}</code>
-        </div>
+          <p className="export-hint">
+            Project files use the {CV_PROJECT_FILE_EXTENSION} format and can be moved between
+            devices or shared as a complete backup.
+          </p>
 
-        <p className="export-hint">
-          Project files use the {CV_PROJECT_FILE_EXTENSION} format and can be moved between
-          devices or shared as a complete backup.
-        </p>
+          {projectError && <p className="export-error">{projectError}</p>}
 
-        {projectError && <p className="export-error">{projectError}</p>}
-
-        <div className="project-backup-actions">
-          <button
-            type="button"
-            className="export-btn"
-            onClick={handleExportProject}
-            disabled={isExportingProject}
-          >
-            {isExportingProject ? 'Exporting…' : 'Export project file'}
-          </button>
-          <button
-            type="button"
-            className="export-btn export-btn--secondary"
-            onClick={() => handleImport('new')}
-            disabled={isImporting}
-          >
-            {isImporting ? 'Importing…' : 'Import as new CV'}
-          </button>
-          <button
-            type="button"
-            className="export-btn export-btn--secondary"
-            onClick={() => handleImport('replace')}
-            disabled={isImporting}
-          >
-            Replace this CV
-          </button>
+          <div className="project-backup-actions">
+            <button
+              type="button"
+              className="export-btn"
+              onClick={handleExportProject}
+              disabled={isExportingProject}
+            >
+              {isExportingProject ? 'Exporting…' : 'Export project file'}
+            </button>
+            <button
+              type="button"
+              className="export-btn export-btn--secondary"
+              onClick={() => handleImport('new')}
+              disabled={isImporting}
+            >
+              {isImporting ? 'Importing…' : 'Import as new CV'}
+            </button>
+            <button
+              type="button"
+              className="export-btn export-btn--secondary"
+              onClick={() => handleImport('replace')}
+              disabled={isImporting}
+            >
+              Replace this CV
+            </button>
+          </div>
         </div>
       </section>
 
@@ -224,17 +226,19 @@ export function ExportTab({
             <p>Used in the exported file name. More visual templates can be added later.</p>
           </div>
         </div>
-        <div className="template-picker">
-          {(['modern', 'classic'] as CvTemplate[]).map((template) => (
-            <button
-              key={template}
-              type="button"
-              className={selectedTemplate === template ? 'active' : ''}
-              onClick={() => onTemplateChange(template)}
-            >
-              {template}
-            </button>
-          ))}
+        <div className="section-card-body">
+          <div className="template-picker">
+            {(['modern', 'classic'] as CvTemplate[]).map((template) => (
+              <button
+                key={template}
+                type="button"
+                className={selectedTemplate === template ? 'active' : ''}
+                onClick={() => onTemplateChange(template)}
+              >
+                {template}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
     </>

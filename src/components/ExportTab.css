@@ -1,5 +1,4 @@
 .export-format-list {
-  margin-top: 0.85rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -55,7 +54,6 @@
 }
 
 .export-meta {
-  margin-top: 0.85rem;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -79,7 +77,7 @@
 
 .export-hint,
 .export-error {
-  margin: 0.75rem 0 0;
+  margin: 0;
   font-size: 0.78rem;
   line-height: 1.45;
 }
@@ -93,7 +91,7 @@
 }
 
 .export-btn {
-  margin-top: 0.85rem;
+  margin-top: 0;
 }
 
 .project-backup-actions {
@@ -107,7 +105,7 @@
 }
 
 .project-backup-actions .export-btn:first-child {
-  margin-top: 0.85rem;
+  margin-top: 0;
 }
 
 .export-btn--secondary {

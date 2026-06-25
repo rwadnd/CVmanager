@@ -62,19 +62,21 @@ export function SettingsTab({
             </p>
           </div>
         </div>
-        <div className="settings-direction">
-          {TEXT_DIRECTION_OPTIONS.map((option) => (
-            <label key={option.value} className="settings-direction-option">
-              <input
-                type="radio"
-                name="text-direction"
-                value={option.value}
-                checked={(settings.textDirection ?? 'ltr') === option.value}
-                onChange={() => updateTextDirection(option.value)}
-              />
-              <span>{option.label}</span>
-            </label>
-          ))}
+        <div className="section-card-body">
+          <div className="settings-direction">
+            {TEXT_DIRECTION_OPTIONS.map((option) => (
+              <label key={option.value} className="settings-direction-option">
+                <input
+                  type="radio"
+                  name="text-direction"
+                  value={option.value}
+                  checked={(settings.textDirection ?? 'ltr') === option.value}
+                  onChange={() => updateTextDirection(option.value)}
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -88,43 +90,45 @@ export function SettingsTab({
             Reset all
           </button>
         </div>
-        <div className="settings-grid">
-          <NumberField
-            label="Top"
-            value={settings.pageMargins.top}
-            min={0}
-            max={10}
-            step={0.1}
-            unit="cm"
-            onChange={(value) => updateMargins('top', value)}
-          />
-          <NumberField
-            label="Right"
-            value={settings.pageMargins.right}
-            min={0}
-            max={10}
-            step={0.1}
-            unit="cm"
-            onChange={(value) => updateMargins('right', value)}
-          />
-          <NumberField
-            label="Bottom"
-            value={settings.pageMargins.bottom}
-            min={0}
-            max={10}
-            step={0.1}
-            unit="cm"
-            onChange={(value) => updateMargins('bottom', value)}
-          />
-          <NumberField
-            label="Left"
-            value={settings.pageMargins.left}
-            min={0}
-            max={10}
-            step={0.1}
-            unit="cm"
-            onChange={(value) => updateMargins('left', value)}
-          />
+        <div className="section-card-body">
+          <div className="settings-grid">
+            <NumberField
+              label="Top"
+              value={settings.pageMargins.top}
+              min={0}
+              max={10}
+              step={0.1}
+              unit="cm"
+              onChange={(value) => updateMargins('top', value)}
+            />
+            <NumberField
+              label="Right"
+              value={settings.pageMargins.right}
+              min={0}
+              max={10}
+              step={0.1}
+              unit="cm"
+              onChange={(value) => updateMargins('right', value)}
+            />
+            <NumberField
+              label="Bottom"
+              value={settings.pageMargins.bottom}
+              min={0}
+              max={10}
+              step={0.1}
+              unit="cm"
+              onChange={(value) => updateMargins('bottom', value)}
+            />
+            <NumberField
+              label="Left"
+              value={settings.pageMargins.left}
+              min={0}
+              max={10}
+              step={0.1}
+              unit="cm"
+              onChange={(value) => updateMargins('left', value)}
+            />
+          </div>
         </div>
       </section>
 
@@ -135,61 +139,63 @@ export function SettingsTab({
             <p>Control vertical gaps around each part of your CV, in points.</p>
           </div>
         </div>
-        <div className="spacing-groups">
-          {SPACING_GROUPS.map((group) => (
-            <div key={group.title} className="spacing-group">
-              <div className="spacing-group-head">
-                <h3>{group.title}</h3>
-                <p>{group.description}</p>
-              </div>
-              <div
-                className={`spacing-group-pairs ${
-                  group.pairs.length > 1 ? 'spacing-group-pairs--multi' : 'spacing-group-pairs--single'
-                }`}
-              >
-                {group.pairs.map((pair) => (
-                  <div key={pair.label} className="spacing-pair">
-                    <span className="spacing-pair-label">{pair.label}</span>
-                    <div className="spacing-pair-fields">
-                      {pair.before && (
-                        <NumberField
-                          label="Before"
-                          value={settings.spacing[pair.before]}
-                          min={0}
-                          max={72}
-                          step={1}
-                          unit="pt"
-                          onChange={(value) => updateSpacing(pair.before!, value)}
-                        />
-                      )}
-                      {pair.between && (
-                        <NumberField
-                          label="Between"
-                          value={settings.spacing[pair.between]}
-                          min={0}
-                          max={72}
-                          step={1}
-                          unit="pt"
-                          onChange={(value) => updateSpacing(pair.between!, value)}
-                        />
-                      )}
-                      {pair.after && (
-                        <NumberField
-                          label="After"
-                          value={settings.spacing[pair.after]}
-                          min={0}
-                          max={72}
-                          step={1}
-                          unit="pt"
-                          onChange={(value) => updateSpacing(pair.after!, value)}
-                        />
-                      )}
+        <div className="section-card-body">
+          <div className="spacing-groups">
+            {SPACING_GROUPS.map((group) => (
+              <div key={group.title} className="spacing-group">
+                <div className="spacing-group-head">
+                  <h3>{group.title}</h3>
+                  <p>{group.description}</p>
+                </div>
+                <div
+                  className={`spacing-group-pairs ${
+                    group.pairs.length > 1 ? 'spacing-group-pairs--multi' : 'spacing-group-pairs--single'
+                  }`}
+                >
+                  {group.pairs.map((pair) => (
+                    <div key={pair.label} className="spacing-pair">
+                      <span className="spacing-pair-label">{pair.label}</span>
+                      <div className="spacing-pair-fields">
+                        {pair.before && (
+                          <NumberField
+                            label="Before"
+                            value={settings.spacing[pair.before]}
+                            min={0}
+                            max={72}
+                            step={1}
+                            unit="pt"
+                            onChange={(value) => updateSpacing(pair.before!, value)}
+                          />
+                        )}
+                        {pair.between && (
+                          <NumberField
+                            label="Between"
+                            value={settings.spacing[pair.between]}
+                            min={0}
+                            max={72}
+                            step={1}
+                            unit="pt"
+                            onChange={(value) => updateSpacing(pair.between!, value)}
+                          />
+                        )}
+                        {pair.after && (
+                          <NumberField
+                            label="After"
+                            value={settings.spacing[pair.after]}
+                            min={0}
+                            max={72}
+                            step={1}
+                            unit="pt"
+                            onChange={(value) => updateSpacing(pair.after!, value)}
+                          />
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
@@ -202,16 +208,18 @@ export function SettingsTab({
             <p>Font settings for each text type in the document.</p>
           </div>
         </div>
-        <div className="font-settings-list">
-          {(Object.keys(TEXT_STYLE_LABELS) as TextStyleKey[]).map((key) => (
-            <TextStyleEditor
-              key={key}
-              label={TEXT_STYLE_LABELS[key]}
-              style={settings.fonts[key]}
-              customFonts={customFonts}
-              onChange={(style) => updateFont(key, style)}
-            />
-          ))}
+        <div className="section-card-body">
+          <div className="font-settings-list">
+            {(Object.keys(TEXT_STYLE_LABELS) as TextStyleKey[]).map((key) => (
+              <TextStyleEditor
+                key={key}
+                label={TEXT_STYLE_LABELS[key]}
+                style={settings.fonts[key]}
+                customFonts={customFonts}
+                onChange={(style) => updateFont(key, style)}
+              />
+            ))}
+          </div>
         </div>
       </section>
     </>

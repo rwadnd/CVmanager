@@ -26,6 +26,7 @@ import type { CustomFont } from './types/fonts'
 
 const SAVED_SECTIONS_STORAGE_KEY = 'cv-manager.saved-sections'
 const SAVED_SUBSECTIONS_STORAGE_KEY = 'cv-manager.saved-subsections'
+const SAVED_SUBSECTION_GROUPS_STORAGE_KEY = 'cv-manager.saved-subsection-groups'
 
 type AppScreen = 'library' | 'editor'
 
@@ -39,6 +40,11 @@ function App() {
   const [savedSubSections, setSavedSubSections] = useState<SavedSubSectionTemplate[]>(() =>
     migrateSavedSubSections(
       readJsonStorage<SavedSubSectionTemplate[]>(SAVED_SUBSECTIONS_STORAGE_KEY, []),
+    ),
+  )
+  const [savedSubSectionGroups, setSavedSubSectionGroups] = useState<string[]>(() =>
+    migrateSavedSubSectionGroups(
+      readJsonStorage<string[]>(SAVED_SUBSECTION_GROUPS_STORAGE_KEY, ['General']),
     ),
   )
   const [customFonts, setCustomFonts] = useState<CustomFont[]>(loadCustomFonts)
@@ -55,6 +61,23 @@ function App() {
 
   useEffect(() => {
     window.localStorage.setItem(SAVED_SUBSECTIONS_STORAGE_KEY, JSON.stringify(savedSubSections))
+  }, [savedSubSections])
+
+  useEffect(() => {
+    const groups = ensureGeneralGroup(savedSubSectionGroups)
+    window.localStorage.setItem(SAVED_SUBSECTION_GROUPS_STORAGE_KEY, JSON.stringify(groups))
+  }, [savedSubSectionGroups])
+
+  useEffect(() => {
+    const discovered = savedSubSections
+      .map((template) => template.group.trim())
+      .filter((group) => group.length > 0)
+    if (discovered.length === 0) {
+      return
+    }
+    setSavedSubSectionGroups((current) =>
+      ensureGeneralGroup([...new Set([...current, ...discovered])]),
+    )
   }, [savedSubSections])
 
   useEffect(() => {
@@ -168,6 +191,8 @@ function App() {
       savedSubSections={savedSubSections}
       onSavedSectionsChange={setSavedSections}
       onSavedSubSectionsChange={setSavedSubSections}
+      savedSubSectionGroups={savedSubSectionGroups}
+      onSavedSubSectionGroupsChange={setSavedSubSectionGroups}
       customFonts={customFonts}
       onCustomFontsChange={setCustomFonts}
       onImportProject={importProject}
@@ -185,9 +210,24 @@ function migrateSavedSubSections(templates: SavedSubSectionTemplate[]): SavedSub
         return null
       }
 
-      return { ...template, subSection }
+      return {
+        ...template,
+        group: template.group?.trim() || 'General',
+        subSection,
+      }
     })
     .filter((template): template is SavedSubSectionTemplate => template !== null)
+}
+
+function migrateSavedSubSectionGroups(groups: string[]): string[] {
+  const normalized = groups
+    .map((group) => group.trim())
+    .filter((group) => group.length > 0)
+  return ensureGeneralGroup([...new Set(normalized)])
+}
+
+function ensureGeneralGroup(groups: string[]): string[] {
+  return groups.includes('General') ? groups : ['General', ...groups]
 }
 
 function readJsonStorage<T>(key: string, fallback: T): T {

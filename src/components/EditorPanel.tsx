@@ -38,18 +38,30 @@ interface EditorPanelProps {
   onRemoveSection: (sectionId: string) => void
   onAddSubSection: (sectionId: string, type: SubSectionType) => void
   onSaveSectionTemplate: (sectionId: string) => void
-  onSaveSubSectionTemplate: (sectionId: string, subSectionId: string, name: string) => void
+  onSaveSubSectionTemplate: (
+    sectionId: string,
+    subSectionId: string,
+    name: string,
+    group: string,
+  ) => void
   savedSections: SavedSectionTemplate[]
   savedSubSections: SavedSubSectionTemplate[]
+  savedSubSectionGroups: string[]
   onInsertSavedSection: (savedId: string) => void
   onInsertSavedSubSection: (savedId: string, sectionId: string) => void
   onUpdateSavedSubSection: (
     savedId: string,
-    updates: Partial<Pick<SavedSubSectionTemplate, 'name' | 'subSection'>>,
+    updates: Partial<Pick<SavedSubSectionTemplate, 'name' | 'group' | 'subSection'>>,
   ) => void
-  onReorderSavedSubSections: (fromIndex: number, toIndex: number) => void
+  onMoveSavedSubSection: (
+    savedId: string,
+    targetGroup: string,
+    targetIndexInGroup?: number,
+  ) => void
   onDeleteSavedSection: (savedId: string) => void
   onDeleteSavedSubSection: (savedId: string) => void
+  onCreateSavedGroup: (name: string) => void
+  onDeleteSavedGroup: (name: string) => void
   onSettingsChange: (settings: CvSettings) => void
   customFonts: CustomFont[]
   onCustomFontsChange: (fonts: CustomFont[]) => void
@@ -76,12 +88,15 @@ export function EditorPanel({
   onSaveSubSectionTemplate,
   savedSections,
   savedSubSections,
+  savedSubSectionGroups,
   onInsertSavedSection,
   onInsertSavedSubSection,
   onUpdateSavedSubSection,
-  onReorderSavedSubSections,
+  onMoveSavedSubSection,
   onDeleteSavedSection,
   onDeleteSavedSubSection,
+  onCreateSavedGroup,
+  onDeleteSavedGroup,
   onSettingsChange,
   customFonts,
   onCustomFontsChange,
@@ -172,6 +187,7 @@ export function EditorPanel({
             onAddSubSection={onAddSubSection}
             onSaveSectionTemplate={onSaveSectionTemplate}
             onSaveSubSectionTemplate={onSaveSubSectionTemplate}
+            savedSubSectionGroups={savedSubSectionGroups}
           />
         )}
         {activeTab === 'export' && (
@@ -187,14 +203,17 @@ export function EditorPanel({
             currentSections={cv.sections}
             savedSections={savedSections}
             savedSubSections={savedSubSections}
+            savedSubSectionGroups={savedSubSectionGroups}
             expansion={expansion}
             onToggleSavedSubSection={toggleSavedSubSection}
             onInsertSection={onInsertSavedSection}
             onInsertSubSection={onInsertSavedSubSection}
             onUpdateSavedSubSection={onUpdateSavedSubSection}
-            onReorderSavedSubSections={onReorderSavedSubSections}
+            onMoveSavedSubSection={onMoveSavedSubSection}
             onDeleteSavedSection={onDeleteSavedSection}
             onDeleteSavedSubSection={onDeleteSavedSubSection}
+            onCreateSavedGroup={onCreateSavedGroup}
+            onDeleteSavedGroup={onDeleteSavedGroup}
           />
         )}
         {activeTab === 'settings' && (

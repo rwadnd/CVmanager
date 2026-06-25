@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type DragEvent } from 'react'
 import type { CvDocument, CvHeader, CvSection, SubSectionType } from '../types/cv'
 import { isExpanded } from '../lib/editorExpansion'
 import type { EditorExpansionState } from '../lib/editorExpansion'
@@ -21,7 +21,13 @@ interface SectionsTabProps {
   onRemoveSection: (sectionId: string) => void
   onAddSubSection: (sectionId: string, type: SubSectionType) => void
   onSaveSectionTemplate: (sectionId: string) => void
-  onSaveSubSectionTemplate: (sectionId: string, subSectionId: string, name: string) => void
+  onSaveSubSectionTemplate: (
+    sectionId: string,
+    subSectionId: string,
+    name: string,
+    group: string,
+  ) => void
+  savedSubSectionGroups: string[]
 }
 
 export function SectionsTab({
@@ -39,21 +45,57 @@ export function SectionsTab({
   onAddSubSection,
   onSaveSectionTemplate,
   onSaveSubSectionTemplate,
+  savedSubSectionGroups,
 }: SectionsTabProps) {
   const [dragSectionIndex, setDragSectionIndex] = useState<number | null>(null)
-  const [dropSectionIndex, setDropSectionIndex] = useState<number | null>(null)
+  const [sectionDragTarget, setSectionDragTarget] = useState<number | null>(null)
 
-  const finishSectionDrag = (targetIndex?: number) => {
-    const toIndex = targetIndex ?? dropSectionIndex
-    if (
-      dragSectionIndex !== null &&
-      toIndex !== null &&
-      dragSectionIndex !== toIndex
-    ) {
-      onReorderSections(dragSectionIndex, toIndex)
+  const finishSectionDrag = (targetSlot?: number, fromIndexOverride?: number | null) => {
+    const slot = targetSlot ?? sectionDragTarget
+    const fromIndex = fromIndexOverride ?? dragSectionIndex
+    if (fromIndex !== null && slot !== null) {
+      const toIndex = slot > fromIndex ? slot - 1 : slot
+      if (toIndex !== fromIndex) {
+        onReorderSections(fromIndex, toIndex)
+      }
     }
     setDragSectionIndex(null)
-    setDropSectionIndex(null)
+    setSectionDragTarget(null)
+  }
+
+  const extractDraggedSectionIndex = (event: DragEvent<HTMLElement>): number | null => {
+    const custom = event.dataTransfer.getData('application/x-cvmanager-section-index')
+    const parsedCustom = Number.parseInt(custom, 10)
+    if (!Number.isNaN(parsedCustom)) {
+      return parsedCustom
+    }
+    const plain = event.dataTransfer.getData('text/plain')
+    const parsedPlain = Number.parseInt(plain, 10)
+    if (!Number.isNaN(parsedPlain)) {
+      return parsedPlain
+    }
+    return dragSectionIndex
+  }
+
+  const onSectionRowDragOver = (event: DragEvent<HTMLDivElement>, index: number) => {
+    if (dragSectionIndex === null) {
+      return
+    }
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
+    const rect = event.currentTarget.getBoundingClientRect()
+    const isBefore = event.clientY < rect.top + rect.height / 2
+    setSectionDragTarget(isBefore ? index : index + 1)
+  }
+
+  const onSectionListDrop = (event: DragEvent<HTMLDivElement>) => {
+    if (dragSectionIndex === null) {
+      return
+    }
+    event.preventDefault()
+    const fromIndex = extractDraggedSectionIndex(event)
+    const targetSlot = sectionDragTarget ?? cv.sections.length
+    finishSectionDrag(targetSlot, fromIndex)
   }
 
   const updateContactItems = (contactItems: CvHeader['contactItems']) => {
@@ -105,33 +147,55 @@ export function SectionsTab({
 
       <p className="sections-hint">Drag ⋮⋮ to reorder. Click › to expand or collapse.</p>
 
-      <div className="section-list">
+      <div
+        className="section-list"
+        onDragOver={(event) => {
+          if (dragSectionIndex === null) {
+            return
+          }
+          event.preventDefault()
+          event.dataTransfer.dropEffect = 'move'
+          if (cv.sections.length === 0) {
+            setSectionDragTarget(0)
+          }
+        }}
+        onDrop={onSectionListDrop}
+      >
+        <div className={`section-insert-line ${sectionDragTarget === 0 ? 'is-active' : ''}`} />
         {cv.sections.map((section, index) => (
-          <SectionEditorCard
-            key={section.id}
-            section={section}
-            index={index}
-            isExpanded={isExpanded(expansion.sections, section.id)}
-            isDragging={dragSectionIndex === index}
-            isDropTarget={dropSectionIndex === index && dragSectionIndex !== index}
-            onToggleExpanded={() => onToggleSection(section.id)}
-            isSubSectionExpanded={(subSectionId) => isExpanded(expansion.subSections, subSectionId)}
-            onToggleSubSection={onToggleSubSection}
-            onSectionChange={(updated) => onSectionChange(section.id, updated)}
-            onRemove={() => onRemoveSection(section.id)}
-            onSaveTemplate={() => onSaveSectionTemplate(section.id)}
-            onAddSubSection={(type) => onAddSubSection(section.id, type)}
-            onSaveSubSectionTemplate={(subSectionId, name) =>
-              onSaveSubSectionTemplate(section.id, subSectionId, name)
-            }
-            onDragStart={setDragSectionIndex}
-            onDragOver={setDropSectionIndex}
-            onDrop={finishSectionDrag}
-            onDragEnd={finishSectionDrag}
-            onReorderSubSections={(fromIndex, toIndex) =>
-              onReorderSubSections(section.id, fromIndex, toIndex)
-            }
-          />
+          <div key={section.id}>
+            <div className={`section-insert-line ${sectionDragTarget === index ? 'is-active' : ''}`} />
+            <div onDragOver={(event) => onSectionRowDragOver(event, index)}>
+              <SectionEditorCard
+                section={section}
+                index={index}
+                isExpanded={isExpanded(expansion.sections, section.id)}
+                isDragging={dragSectionIndex === index}
+                isDropTarget={false}
+                onToggleExpanded={() => onToggleSection(section.id)}
+                isSubSectionExpanded={(subSectionId) =>
+                  isExpanded(expansion.subSections, subSectionId)
+                }
+                onToggleSubSection={onToggleSubSection}
+                onSectionChange={(updated) => onSectionChange(section.id, updated)}
+                onRemove={() => onRemoveSection(section.id)}
+                onSaveTemplate={() => onSaveSectionTemplate(section.id)}
+                onAddSubSection={(type) => onAddSubSection(section.id, type)}
+                onSaveSubSectionTemplate={(subSectionId, name, group) =>
+                  onSaveSubSectionTemplate(section.id, subSectionId, name, group)
+                }
+                savedSubSectionGroups={savedSubSectionGroups}
+                onDragStart={setDragSectionIndex}
+                onDragEnd={() => finishSectionDrag()}
+                onReorderSubSections={(fromIndex, toIndex) =>
+                  onReorderSubSections(section.id, fromIndex, toIndex)
+                }
+              />
+            </div>
+            <div
+              className={`section-insert-line ${sectionDragTarget === index + 1 ? 'is-active' : ''}`}
+            />
+          </div>
         ))}
       </div>
 

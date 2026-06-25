@@ -15,6 +15,7 @@ export interface SavedSectionTemplate {
 export interface SavedSubSectionTemplate {
   id: string
   name: string
+  group: string
   subSection: SubSection
 }
 
@@ -22,43 +23,80 @@ interface SavedContentTabProps {
   currentSections: CvSection[]
   savedSections: SavedSectionTemplate[]
   savedSubSections: SavedSubSectionTemplate[]
+  savedSubSectionGroups: string[]
   expansion: EditorExpansionState
   onToggleSavedSubSection: (savedId: string) => void
   onInsertSection: (savedId: string) => void
   onInsertSubSection: (savedId: string, sectionId: string) => void
   onUpdateSavedSubSection: (
     savedId: string,
-    updates: Partial<Pick<SavedSubSectionTemplate, 'name' | 'subSection'>>,
+    updates: Partial<Pick<SavedSubSectionTemplate, 'name' | 'group' | 'subSection'>>,
   ) => void
-  onReorderSavedSubSections: (fromIndex: number, toIndex: number) => void
+  onMoveSavedSubSection: (
+    savedId: string,
+    targetGroup: string,
+    targetIndexInGroup?: number,
+  ) => void
   onDeleteSavedSection: (savedId: string) => void
   onDeleteSavedSubSection: (savedId: string) => void
+  onCreateSavedGroup: (name: string) => void
+  onDeleteSavedGroup: (name: string) => void
 }
 
 export function SavedContentTab({
   currentSections,
   savedSections,
   savedSubSections,
+  savedSubSectionGroups,
   expansion,
   onToggleSavedSubSection,
   onInsertSection,
   onInsertSubSection,
   onUpdateSavedSubSection,
-  onReorderSavedSubSections,
+  onMoveSavedSubSection,
   onDeleteSavedSection,
   onDeleteSavedSubSection,
+  onCreateSavedGroup,
+  onDeleteSavedGroup,
 }: SavedContentTabProps) {
   const defaultTargetSectionId = currentSections[0]?.id ?? ''
-  const [dragSubIndex, setDragSubIndex] = useState<number | null>(null)
-  const [dropSubIndex, setDropSubIndex] = useState<number | null>(null)
+  const [dragSubId, setDragSubId] = useState<string | null>(null)
+  const [dragTarget, setDragTarget] = useState<{ group: string; index: number } | null>(null)
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({})
+  const [newGroupName, setNewGroupName] = useState('')
 
-  const finishSubDrag = (targetIndex?: number) => {
-    const toIndex = targetIndex ?? dropSubIndex
-    if (dragSubIndex !== null && toIndex !== null && dragSubIndex !== toIndex) {
-      onReorderSavedSubSections(dragSubIndex, toIndex)
+  const groups = groupSavedSubSections(savedSubSections, savedSubSectionGroups)
+  const allGroupNames = groups.map((group) => group.name)
+
+  const finishSubDrag = (
+    targetGroup: string,
+    targetIndexInGroup?: number,
+    fromIdOverride?: string | null,
+  ) => {
+    const toIndex =
+      targetIndexInGroup ??
+      (dragTarget?.group === targetGroup ? dragTarget.index : undefined)
+    const fromId = fromIdOverride ?? dragSubId
+    if (fromId) {
+      onMoveSavedSubSection(fromId, targetGroup, toIndex)
     }
-    setDragSubIndex(null)
-    setDropSubIndex(null)
+    setDragSubId(null)
+    setDragTarget(null)
+  }
+
+  const getDraggedSavedId = (event: DragEvent<HTMLElement>): string | null => {
+    return (
+      event.dataTransfer.getData('application/x-cvmanager-saved-subsection-id') ||
+      event.dataTransfer.getData('text/plain') ||
+      dragSubId
+    )
+  }
+
+  const toggleGroup = (groupName: string) => {
+    setCollapsedGroups((current) => ({
+      ...current,
+      [groupName]: !(current[groupName] ?? false),
+    }))
   }
 
   return (
@@ -103,6 +141,29 @@ export function SavedContentTab({
             <h2>Saved sub-sections</h2>
             <p>Edit, reorder, and insert reusable blocks into any section.</p>
           </div>
+          <div className="saved-group-create">
+            <input
+              type="text"
+              value={newGroupName}
+              placeholder="New group"
+              onChange={(event) => setNewGroupName(event.target.value)}
+            />
+            <button
+              type="button"
+              className="ghost-btn"
+              onClick={() => {
+                const normalized = newGroupName.trim()
+                if (!normalized) {
+                  return
+                }
+                onCreateSavedGroup(normalized)
+                setNewGroupName('')
+              }}
+              disabled={!newGroupName.trim()}
+            >
+              +
+            </button>
+          </div>
         </div>
         <div className="section-card-body">
           {savedSubSections.length === 0 && (
@@ -115,39 +176,116 @@ export function SavedContentTab({
             <p className="sections-hint">Drag ⋮⋮ to reorder. Click › to expand or collapse.</p>
           )}
 
-          <div className="subsection-list">
-            {savedSubSections.map((template, index) => (
-              <div
-                key={template.id}
-                className={`subsection-row ${dragSubIndex === index ? 'is-dragging' : ''} ${dropSubIndex === index ? 'is-drop-target' : ''}`}
-                onDragOver={(event: DragEvent<HTMLDivElement>) => {
-                  event.preventDefault()
-                  setDropSubIndex(index)
-                }}
-                onDrop={(event: DragEvent<HTMLDivElement>) => {
-                  event.preventDefault()
-                  finishSubDrag(index)
-                }}
-                onDragLeave={() => setDropSubIndex(null)}
-              >
-                <SavedSubSectionEditor
-                  template={template}
-                  isExpanded={isExpanded(expansion.savedSubSections, template.id)}
-                  onToggleExpanded={() => onToggleSavedSubSection(template.id)}
-                  availableSections={currentSections}
-                  defaultTargetSectionId={defaultTargetSectionId}
-                  onUpdate={(updates) => onUpdateSavedSubSection(template.id, updates)}
-                  onInsert={(sectionId) => onInsertSubSection(template.id, sectionId)}
-                  onDelete={() => onDeleteSavedSubSection(template.id)}
-                  onDragStart={(event) => {
-                    setDragSubIndex(index)
-                    event.dataTransfer.effectAllowed = 'move'
-                    event.dataTransfer.setData('text/plain', String(index))
-                  }}
-                  onDragEnd={() => finishSubDrag()}
-                />
-              </div>
-            ))}
+          <div className="saved-subsection-groups">
+            {groups.map((group) => {
+              const isCollapsed = collapsedGroups[group.name] ?? false
+              return (
+                <section key={group.name} className="saved-group">
+                  <div className="saved-group-header">
+                    <button
+                      type="button"
+                      className="saved-group-toggle"
+                      onClick={() => toggleGroup(group.name)}
+                      aria-expanded={!isCollapsed}
+                      onDragOver={(event) => {
+                        event.preventDefault()
+                        event.dataTransfer.dropEffect = 'move'
+                        setDragTarget({ group: group.name, index: group.items.length })
+                      }}
+                      onDrop={(event) => {
+                        event.preventDefault()
+                        const fromId = getDraggedSavedId(event)
+                        finishSubDrag(group.name, group.items.length, fromId)
+                      }}
+                    >
+                      <span className={`chevron ${isCollapsed ? '' : 'expanded'}`} aria-hidden>
+                        ›
+                      </span>
+                      <strong>{group.name}</strong>
+                      <span>{group.items.length}</span>
+                    </button>
+                    {group.name !== 'General' && (
+                      <button
+                        type="button"
+                        className="ghost-btn danger"
+                        onClick={() => onDeleteSavedGroup(group.name)}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                  {!isCollapsed && (
+                    <div
+                      className="subsection-list"
+                      onDragOver={(event) => {
+                        event.preventDefault()
+                        event.dataTransfer.dropEffect = 'move'
+                        if (group.items.length === 0) {
+                          setDragTarget({ group: group.name, index: 0 })
+                        }
+                      }}
+                      onDrop={(event) => {
+                        event.preventDefault()
+                        const fromId = getDraggedSavedId(event)
+                        const fallbackIndex = group.items.length
+                        const targetIndex =
+                          dragTarget?.group === group.name ? dragTarget.index : fallbackIndex
+                        finishSubDrag(group.name, targetIndex, fromId)
+                      }}
+                    >
+                      <div
+                        className={`saved-insert-line ${dragTarget?.group === group.name && dragTarget.index === 0 ? 'is-active' : ''}`}
+                      />
+                      {group.items.map((template, index) => (
+                        <div key={template.id}>
+                          <div
+                            className={`subsection-row ${dragSubId === template.id ? 'is-dragging' : ''}`}
+                            onDragOver={(event: DragEvent<HTMLDivElement>) => {
+                              event.preventDefault()
+                              event.dataTransfer.dropEffect = 'move'
+                              const rect = event.currentTarget.getBoundingClientRect()
+                              const isBefore = event.clientY < rect.top + rect.height / 2
+                              setDragTarget({
+                                group: group.name,
+                                index: isBefore ? index : index + 1,
+                              })
+                            }}
+                          >
+                          <SavedSubSectionEditor
+                            template={template}
+                            allGroupNames={allGroupNames}
+                            isExpanded={isExpanded(expansion.savedSubSections, template.id)}
+                            onToggleExpanded={() => onToggleSavedSubSection(template.id)}
+                            availableSections={currentSections}
+                            defaultTargetSectionId={defaultTargetSectionId}
+                            onUpdate={(updates) => onUpdateSavedSubSection(template.id, updates)}
+                            onInsert={(sectionId) => onInsertSubSection(template.id, sectionId)}
+                            onDelete={() => onDeleteSavedSubSection(template.id)}
+                            onDragStart={(event) => {
+                              setDragSubId(template.id)
+                              event.dataTransfer.effectAllowed = 'move'
+                              event.dataTransfer.setData(
+                                'application/x-cvmanager-saved-subsection-id',
+                                template.id,
+                              )
+                              event.dataTransfer.setData('text/plain', template.id)
+                            }}
+                            onDragEnd={() => {
+                              setDragSubId(null)
+                              setDragTarget(null)
+                            }}
+                          />
+                        </div>
+                          <div
+                            className={`saved-insert-line ${dragTarget?.group === group.name && dragTarget.index === index + 1 ? 'is-active' : ''}`}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -157,11 +295,12 @@ export function SavedContentTab({
 
 interface SavedSubSectionEditorProps {
   template: SavedSubSectionTemplate
+  allGroupNames: string[]
   isExpanded: boolean
   onToggleExpanded: () => void
   availableSections: CvSection[]
   defaultTargetSectionId: string
-  onUpdate: (updates: Partial<Pick<SavedSubSectionTemplate, 'name' | 'subSection'>>) => void
+  onUpdate: (updates: Partial<Pick<SavedSubSectionTemplate, 'name' | 'group' | 'subSection'>>) => void
   onInsert: (sectionId: string) => void
   onDelete: () => void
   onDragStart: (event: DragEvent<HTMLButtonElement>) => void
@@ -170,6 +309,7 @@ interface SavedSubSectionEditorProps {
 
 function SavedSubSectionEditor({
   template,
+  allGroupNames,
   isExpanded,
   onToggleExpanded,
   availableSections,
@@ -181,6 +321,7 @@ function SavedSubSectionEditor({
   onDragEnd,
 }: SavedSubSectionEditorProps) {
   const [selectedSectionId, setSelectedSectionId] = useState('')
+  const [customGroupName, setCustomGroupName] = useState('')
 
   return (
     <SubSectionEditor
@@ -201,6 +342,41 @@ function SavedSubSectionEditor({
       removeLabel="Delete"
       footer={
         <>
+          <span className="sub-editor-footer-label">Folder</span>
+          <div className="sub-editor-footer-actions">
+            <select
+              aria-label="Saved folder"
+              value={template.group}
+              onChange={(event) => onUpdate({ group: event.target.value })}
+            >
+              {allGroupNames.map((group) => (
+                <option key={group} value={group}>
+                  {group}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              placeholder="New folder name"
+              value={customGroupName}
+              onChange={(event) => setCustomGroupName(event.target.value)}
+            />
+            <button
+              type="button"
+              className="ghost-btn"
+              onClick={() => {
+                const normalized = customGroupName.trim()
+                if (!normalized) {
+                  return
+                }
+                onUpdate({ group: normalized })
+                setCustomGroupName('')
+              }}
+              disabled={!customGroupName.trim()}
+            >
+              Move
+            </button>
+          </div>
           <span className="sub-editor-footer-label">Insert into CV section</span>
           <div className="sub-editor-footer-actions">
             <select
@@ -239,4 +415,38 @@ function SavedSubSectionEditor({
       }
     />
   )
+}
+
+function normalizeSavedGroupName(name: string | undefined): string {
+  const trimmed = name?.trim()
+  return trimmed || 'General'
+}
+
+function groupSavedSubSections(
+  savedSubSections: SavedSubSectionTemplate[],
+  savedSubSectionGroups: string[],
+): {
+  name: string
+  items: SavedSubSectionTemplate[]
+}[] {
+  const map = new Map<string, SavedSubSectionTemplate[]>()
+  for (const group of savedSubSectionGroups) {
+    const normalizedGroup = normalizeSavedGroupName(group)
+    if (!map.has(normalizedGroup)) {
+      map.set(normalizedGroup, [])
+    }
+  }
+  for (const template of savedSubSections) {
+    const groupName = normalizeSavedGroupName(template.group)
+    const existing = map.get(groupName)
+    const normalizedTemplate =
+      groupName === template.group ? template : { ...template, group: groupName }
+    if (existing) {
+      existing.push(normalizedTemplate)
+    } else {
+      map.set(groupName, [normalizedTemplate])
+    }
+  }
+
+  return [...map.entries()].map(([name, items]) => ({ name, items }))
 }

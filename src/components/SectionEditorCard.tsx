@@ -22,10 +22,9 @@ interface SectionEditorCardProps {
   onRemove: () => void
   onSaveTemplate: () => void
   onAddSubSection: (type: SubSectionType) => void
-  onSaveSubSectionTemplate: (subSectionId: string, name: string) => void
+  onSaveSubSectionTemplate: (subSectionId: string, name: string, group: string) => void
+  savedSubSectionGroups: string[]
   onDragStart: (index: number) => void
-  onDragOver: (index: number) => void
-  onDrop: (index: number) => void
   onDragEnd: () => void
   onReorderSubSections: (fromIndex: number, toIndex: number) => void
 }
@@ -44,14 +43,13 @@ export function SectionEditorCard({
   onSaveTemplate,
   onAddSubSection,
   onSaveSubSectionTemplate,
+  savedSubSectionGroups,
   onDragStart,
-  onDragOver,
-  onDrop,
   onDragEnd,
   onReorderSubSections,
 }: SectionEditorCardProps) {
   const [dragSubIndex, setDragSubIndex] = useState<number | null>(null)
-  const [dropSubIndex, setDropSubIndex] = useState<number | null>(null)
+  const [subDragTarget, setSubDragTarget] = useState<number | null>(null)
   const [saveTarget, setSaveTarget] = useState<{ subSectionId: string; defaultName: string } | null>(
     null,
   )
@@ -62,38 +60,44 @@ export function SectionEditorCard({
       ? 'No content blocks'
       : `${blockCount} block${blockCount === 1 ? '' : 's'}`
 
-  const handleDragOver = (event: DragEvent<HTMLElement>) => {
-    event.preventDefault()
-    onDragOver(index)
-  }
-
-  const handleDrop = (event: DragEvent<HTMLElement>) => {
-    event.preventDefault()
-    onDrop(index)
-  }
-
   const handleSubDragStart = (subIndex: number, event: DragEvent<HTMLButtonElement>) => {
     event.stopPropagation()
     setDragSubIndex(subIndex)
     event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('application/x-cvmanager-subsection-index', String(subIndex))
     event.dataTransfer.setData('text/plain', String(subIndex))
   }
 
-  const handleSubDrop = (subIndex: number, event: DragEvent<HTMLElement>) => {
-    event.preventDefault()
-    event.stopPropagation()
-    if (dragSubIndex !== null && dragSubIndex !== subIndex) {
-      onReorderSubSections(dragSubIndex, subIndex)
+  const extractDraggedSubIndex = (event: DragEvent<HTMLElement>): number | null => {
+    const raw = event.dataTransfer.getData('application/x-cvmanager-subsection-index')
+    const parsedFromData = Number.parseInt(raw, 10)
+    if (!Number.isNaN(parsedFromData)) {
+      return parsedFromData
+    }
+    const plain = event.dataTransfer.getData('text/plain')
+    const parsedPlain = Number.parseInt(plain, 10)
+    if (!Number.isNaN(parsedPlain)) {
+      return parsedPlain
+    }
+    return dragSubIndex
+  }
+
+  const finishSubDrag = (targetSlot?: number, fromIndexOverride?: number | null) => {
+    const slot = targetSlot ?? subDragTarget
+    const fromIndex = fromIndexOverride ?? dragSubIndex
+    if (fromIndex !== null && slot !== null) {
+      const toIndex = slot > fromIndex ? slot - 1 : slot
+      if (fromIndex !== toIndex) {
+        onReorderSubSections(fromIndex, toIndex)
+      }
     }
     setDragSubIndex(null)
-    setDropSubIndex(null)
+    setSubDragTarget(null)
   }
 
   return (
     <section
       className={`interactive-section ${isExpanded ? 'is-expanded' : ''} ${isDragging ? 'is-dragging' : ''} ${isDropTarget ? 'is-drop-target' : ''} ${!section.enabled ? 'is-disabled' : ''}`}
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
     >
       <div className="section-card-toolbar">
         <DragHandle
@@ -101,6 +105,7 @@ export function SectionEditorCard({
           onDragStart={(event) => {
             onDragStart(index)
             event.dataTransfer.effectAllowed = 'move'
+            event.dataTransfer.setData('application/x-cvmanager-section-index', String(index))
             event.dataTransfer.setData('text/plain', String(index))
           }}
           onDragEnd={onDragEnd}
@@ -151,56 +156,95 @@ export function SectionEditorCard({
             </button>
           </div>
 
-          <div className="subsection-list">
+          <div
+            className="subsection-list"
+            onDragOver={(event) => {
+              if (dragSubIndex === null) {
+                return
+              }
+              event.preventDefault()
+              event.dataTransfer.dropEffect = 'move'
+              if (section.subSections.length === 0) {
+                setSubDragTarget(0)
+              }
+            }}
+            onDrop={(event) => {
+              if (dragSubIndex === null) {
+                return
+              }
+              event.preventDefault()
+              const fromIndex = extractDraggedSubIndex(event)
+              const targetSlot = subDragTarget ?? section.subSections.length
+              finishSubDrag(targetSlot, fromIndex)
+            }}
+          >
             {section.subSections.length === 0 && (
               <p className="subsection-empty">No blocks yet. Add one below.</p>
             )}
 
+            <div className={`section-insert-line ${subDragTarget === 0 ? 'is-active' : ''}`} />
             {section.subSections.map((subSection, subIndex) => (
-              <div
-                key={subSection.id}
-                className={`subsection-row ${dragSubIndex === subIndex ? 'is-dragging' : ''} ${dropSubIndex === subIndex ? 'is-drop-target' : ''}`}
-                onDragOver={(event) => {
-                  event.preventDefault()
-                  setDropSubIndex(subIndex)
-                }}
-                onDrop={(event) => handleSubDrop(subIndex, event)}
-                onDragLeave={() => setDropSubIndex(null)}
-              >
-                <SubSectionEditor
-                  subSection={subSection}
-                  isExpanded={isSubSectionExpanded(subSection.id)}
-                  onToggleExpanded={() => onToggleSubSection(subSection.id)}
-                  dragHandle={
-                    <DragHandle
-                      label={`Drag block ${SUB_SECTION_LABELS[subSection.type]}`}
-                      onDragStart={(event) => handleSubDragStart(subIndex, event)}
-                      onDragEnd={() => {
-                        setDragSubIndex(null)
-                        setDropSubIndex(null)
-                      }}
-                    />
-                  }
-                  onChange={(updated) =>
-                    onSectionChange({
-                      ...section,
-                      subSections: section.subSections.map((item) =>
-                        item.id === updated.id ? updated : item,
-                      ),
-                    })
-                  }
-                  onRemove={() =>
-                    onSectionChange({
-                      ...section,
-                      subSections: section.subSections.filter((item) => item.id !== subSection.id),
-                    })
-                  }
-                  onSave={() => {
-                    setSaveTarget({
-                      subSectionId: subSection.id,
-                      defaultName: suggestSavedSubSectionName(section.header, subSection),
-                    })
+              <div key={subSection.id}>
+                <div
+                  className={`subsection-row ${dragSubIndex === subIndex ? 'is-dragging' : ''}`}
+                  onDragOver={(event) => {
+                    if (dragSubIndex === null) {
+                      return
+                    }
+                    event.preventDefault()
+                    event.dataTransfer.dropEffect = 'move'
+                    const rect = event.currentTarget.getBoundingClientRect()
+                    const isBefore = event.clientY < rect.top + rect.height / 2
+                    setSubDragTarget(isBefore ? subIndex : subIndex + 1)
                   }}
+                  onDrop={(event) => {
+                    if (dragSubIndex === null) {
+                      return
+                    }
+                    event.preventDefault()
+                    const fromIndex = extractDraggedSubIndex(event)
+                    const targetSlot = subDragTarget ?? section.subSections.length
+                    finishSubDrag(targetSlot, fromIndex)
+                  }}
+                >
+                  <SubSectionEditor
+                    subSection={subSection}
+                    isExpanded={isSubSectionExpanded(subSection.id)}
+                    onToggleExpanded={() => onToggleSubSection(subSection.id)}
+                    dragHandle={
+                      <DragHandle
+                        label={`Drag block ${SUB_SECTION_LABELS[subSection.type]}`}
+                        onDragStart={(event) => handleSubDragStart(subIndex, event)}
+                        onDragEnd={() => {
+                          setDragSubIndex(null)
+                          setSubDragTarget(null)
+                        }}
+                      />
+                    }
+                    onChange={(updated) =>
+                      onSectionChange({
+                        ...section,
+                        subSections: section.subSections.map((item) =>
+                          item.id === updated.id ? updated : item,
+                        ),
+                      })
+                    }
+                    onRemove={() =>
+                      onSectionChange({
+                        ...section,
+                        subSections: section.subSections.filter((item) => item.id !== subSection.id),
+                      })
+                    }
+                    onSave={() => {
+                      setSaveTarget({
+                        subSectionId: subSection.id,
+                        defaultName: suggestSavedSubSectionName(section.header, subSection),
+                      })
+                    }}
+                  />
+                </div>
+                <div
+                  className={`section-insert-line ${subDragTarget === subIndex + 1 ? 'is-active' : ''}`}
                 />
               </div>
             ))}
@@ -215,8 +259,10 @@ export function SectionEditorCard({
           title="Save to library"
           description="Choose a name for this block in your saved library."
           defaultName={saveTarget.defaultName}
-          onConfirm={(name) => {
-            onSaveSubSectionTemplate(saveTarget.subSectionId, name)
+          groupOptions={savedSubSectionGroups}
+          defaultGroup={section.header.trim() || 'General'}
+          onConfirm={(name, group) => {
+            onSaveSubSectionTemplate(saveTarget.subSectionId, name, group || 'General')
             setSaveTarget(null)
           }}
           onCancel={() => setSaveTarget(null)}

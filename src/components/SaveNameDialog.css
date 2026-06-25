@@ -64,3 +64,13 @@
   background: #9ca3af;
   cursor: not-allowed;
 }
+
+.save-name-dialog .field select {
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #111827;
+  background: #fff;
+}
