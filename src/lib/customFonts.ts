@@ -43,16 +43,14 @@ export async function fileToCustomFont(file: File): Promise<CustomFont> {
   const buffer = await file.arrayBuffer()
   const bytes = new Uint8Array(buffer)
   const dataBase64 = bytesToBase64(bytes)
+  const familyName = defaultFamilyName(file.name)
 
-  let familyName = defaultFamilyName(file.name)
   try {
-    const probe = new FontFace(`probe-${createId('font')}`, bytes)
-    await probe.load()
-    if (probe.family && probe.family !== 'probe') {
-      familyName = probe.family.replace(/^["']|["']$/g, '')
-    }
+    // Validate the file is a loadable font. FontFace.family is the name we pass in,
+    // not the name table, so it must not be used as the CSS family name.
+    await new FontFace(`probe-${createId('font')}`, bytes.slice()).load()
   } catch {
-    // Fall back to filename-based family name.
+    // Still store the file; CSS @font-face or later registration may succeed.
   }
 
   return {
@@ -92,6 +90,16 @@ export function collectReferencedCustomFonts(
 }
 
 export function fontFaceCss(font: CustomFont): string {
+  const family = cssEscapeFamily(font.familyName)
+  const src = `url(${customFontDataUrl(font)}) format('${font.format}')`
+  // Cover bold/italic so complex scripts (Arabic) do not fall back to Segoe UI.
+  return [
+    `@font-face{font-family:${family};src:${src};font-weight:100 900;font-style:normal;font-display:swap;}`,
+    `@font-face{font-family:${family};src:${src};font-weight:100 900;font-style:italic;font-display:swap;}`,
+  ].join('\n')
+}
+
+export function customFontDataUrl(font: CustomFont): string {
   const mime =
     font.format === 'woff2'
       ? 'font/woff2'
@@ -101,8 +109,45 @@ export function fontFaceCss(font: CustomFont): string {
           ? 'font/otf'
           : 'font/ttf'
 
-  const family = cssEscapeFamily(font.familyName)
-  return `@font-face{font-family:${family};src:url(data:${mime};base64,${font.dataBase64}) format('${font.format}');font-display:swap;}`
+  return `data:${mime};base64,${font.dataBase64}`
+}
+
+const FONT_FACE_DESCRIPTORS: FontFaceDescriptors[] = [
+  { weight: '400', style: 'normal' },
+  { weight: '700', style: 'normal' },
+  { weight: '400', style: 'italic' },
+  { weight: '700', style: 'italic' },
+]
+
+/** Register from binary data so preview works even when CSP blocks data: font URLs. */
+export async function registerCustomFontFaces(
+  fonts: readonly CustomFont[],
+  signal?: AbortSignal,
+): Promise<FontFace[]> {
+  const faces: FontFace[] = []
+
+  for (const font of fonts) {
+    const bytes = base64ToUint8Array(font.dataBase64)
+    for (const descriptor of FONT_FACE_DESCRIPTORS) {
+      if (signal?.aborted) {
+        return faces
+      }
+
+      const face = new FontFace(font.familyName, bytes.slice(), descriptor)
+      try {
+        await face.load()
+        if (signal?.aborted) {
+          return faces
+        }
+        document.fonts.add(face)
+        faces.push(face)
+      } catch {
+        // Skip faces the runtime cannot decode.
+      }
+    }
+  }
+
+  return faces
 }
 
 export function base64ToUint8Array(base64: string): Uint8Array {

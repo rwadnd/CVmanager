@@ -1,12 +1,11 @@
 import type { CSSProperties } from 'react'
-import { isCustomFontFamily } from './customFonts'
 import { getPageDimensions } from './pageSize'
 import type { CustomFont } from '../types/fonts'
 import type { CvSettings, TextStyle, TextStyleKey } from '../types/settings'
 
 export function settingsToPageStyle(
   settings: CvSettings,
-  customFonts: readonly CustomFont[] = [],
+  _customFonts: readonly CustomFont[] = [],
 ): CSSProperties {
   const { pageMargins, fonts, spacing } = settings
 
@@ -38,19 +37,15 @@ export function settingsToPageStyle(
   }
 
   for (const key of Object.keys(fonts) as TextStyleKey[]) {
-    Object.assign(vars, textStyleToVars(key, fonts[key], customFonts))
+    Object.assign(vars, textStyleToVars(key, fonts[key]))
   }
 
   return vars as CSSProperties
 }
 
-function textStyleToVars(
-  key: TextStyleKey,
-  style: TextStyle,
-  customFonts: readonly CustomFont[],
-): Record<string, string> {
+function textStyleToVars(key: TextStyleKey, style: TextStyle): Record<string, string> {
   const prefix = `--font-${key}`
-  const family = cssFontFamily(style.fontFamily, customFonts)
+  const family = cssFontFamily(style.fontFamily)
   return {
     [`${prefix}-family`]: family,
     [`${prefix}-size`]: `${style.fontSize}pt`,
@@ -62,12 +57,9 @@ function textStyleToVars(
   }
 }
 
-function cssFontFamily(familyName: string, customFonts: readonly CustomFont[]): string {
-  const quoted = familyName.includes(' ') ? `"${familyName.replace(/"/g, '\\"')}"` : familyName
-  if (isCustomFontFamily(familyName, customFonts)) {
-    return `${quoted}, 'Segoe UI', Arial, sans-serif`
-  }
-  return `${quoted}, 'Segoe UI', Arial, sans-serif`
+function cssFontFamily(familyName: string): string {
+  const quoted = `"${familyName.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`
+  return `${quoted}, "Segoe UI", Arial, sans-serif`
 }
 
 export function ptToDocxSize(pt: number): number {
@@ -76,6 +68,11 @@ export function ptToDocxSize(pt: number): number {
 
 export function ptToDocxSpacing(pt: number): number {
   return Math.round(pt * 20)
+}
+
+/** Word auto line spacing is in 240ths of a line, so 1.5 in the editor is 1.5 in Word. */
+export function lineHeightToDocxLine(lineHeight: number): number {
+  return Math.round(lineHeight * 240)
 }
 
 export function cmToDocxMargin(cm: number): number {

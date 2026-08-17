@@ -466,9 +466,18 @@ export function CvEditorView({
 
   const updateCustomFonts = (fonts: CustomFont[]) => {
     const removed = customFonts.filter((font) => !fonts.some((next) => next.id === font.id))
+    const renamedByOldName = new Map(
+      fonts.flatMap((font) => {
+        const previous = customFonts.find((current) => current.id === font.id)
+        if (!previous || previous.familyName === font.familyName) {
+          return []
+        }
+        return [[previous.familyName, font.familyName] as const]
+      }),
+    )
     onCustomFontsChange(fonts)
 
-    if (removed.length === 0) {
+    if (removed.length === 0 && renamedByOldName.size === 0) {
       return
     }
 
@@ -478,7 +487,12 @@ export function CvEditorView({
       const nextFonts = { ...current.fonts }
 
       for (const key of Object.keys(nextFonts) as (keyof typeof nextFonts)[]) {
-        if (removedNames.has(nextFonts[key].fontFamily)) {
+        const currentFamily = nextFonts[key].fontFamily
+        const renamedTo = renamedByOldName.get(currentFamily)
+        if (renamedTo) {
+          nextFonts[key] = { ...nextFonts[key], fontFamily: renamedTo }
+          changed = true
+        } else if (removedNames.has(currentFamily)) {
           nextFonts[key] = { ...nextFonts[key], fontFamily: 'Calibri' }
           changed = true
         }

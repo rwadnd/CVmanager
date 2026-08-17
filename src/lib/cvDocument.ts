@@ -1,10 +1,15 @@
 import {
+  AlignmentType,
   BorderStyle,
   Document,
   ExternalHyperlink,
+  LineRuleType,
   Packer,
   Paragraph,
-  Tab,
+  PositionalTab,
+  PositionalTabAlignment,
+  PositionalTabLeader,
+  PositionalTabRelativeTo,
   TextRun,
 } from 'docx'
 import { normalizeContactUrl } from './contactUrl'
@@ -13,7 +18,7 @@ import { blockSpacing } from './spacing'
 import { getPageDimensions } from './pageSize'
 import { styledDocxTextRuns } from './inlineTextFormat'
 import {
-  getContentWidthTwips,
+  lineHeightToDocxLine,
   ptToDocxSize,
   ptToDocxSpacing,
 } from './settingsStyle'
@@ -22,7 +27,7 @@ import { saveBlob } from './saveFile'
 import type { ContactItem, CvDocument, CvSection, SubSection } from '../types/cv'
 import type { CustomFont } from '../types/fonts'
 import type { CvSettings, TextStyle } from '../types/settings'
-import type { IParagraphOptions } from 'docx'
+import type { IParagraphOptions, ISpacingProperties } from 'docx'
 
 export function buildCvDocument(
   cv: CvDocument,
@@ -42,21 +47,21 @@ export function buildCvDocument(
         children: [
           textRun(cv.header.fullName, fonts.name, settings, { uppercase: !rtl }),
         ],
-        spacing: { after: ptToDocxSpacing(spacing.nameAfter) },
+        spacing: docxLineSpacing(fonts.name, { after: spacing.nameAfter }),
       },
     ),
     paragraph(
       settings,
       {
         children: inlineRuns(cv.header.title, fonts.title, settings),
-        spacing: { after: ptToDocxSpacing(spacing.titleAfter) },
+        spacing: docxLineSpacing(fonts.title, { after: spacing.titleAfter }),
       },
     ),
     paragraph(
       settings,
       {
         children: buildContactRuns(cv, fonts.contact, settings),
-        spacing: { after: ptToDocxSpacing(spacing.contactAfter) },
+        spacing: docxLineSpacing(fonts.contact, { after: spacing.contactAfter }),
       },
     ),
   ]
@@ -108,6 +113,21 @@ function paragraph(settings: CvSettings, options: IParagraphOptions): Paragraph 
     ...options,
     bidirectional: true,
   })
+}
+
+function docxLineSpacing(
+  styleOrLineHeight: TextStyle | number,
+  extras: { before?: number; after?: number } = {},
+): ISpacingProperties {
+  const lineHeight =
+    typeof styleOrLineHeight === 'number' ? styleOrLineHeight : styleOrLineHeight.lineHeight
+
+  return {
+    ...(extras.before !== undefined ? { before: ptToDocxSpacing(extras.before) } : {}),
+    ...(extras.after !== undefined ? { after: ptToDocxSpacing(extras.after) } : {}),
+    line: lineHeightToDocxLine(lineHeight),
+    lineRule: LineRuleType.AUTO,
+  }
 }
 
 function textRun(
@@ -197,10 +217,10 @@ function sectionToParagraphs(section: CvSection, settings: CvSettings): Paragrap
       border: {
         bottom: { style: BorderStyle.SINGLE, size: 6, color: borderColor },
       },
-      spacing: {
-        before: ptToDocxSpacing(spacing.sectionBefore),
-        after: ptToDocxSpacing(spacing.sectionAfter),
-      },
+      spacing: docxLineSpacing(fonts.sectionHeader, {
+        before: spacing.sectionBefore,
+        after: spacing.sectionAfter,
+      }),
       keepNext: true,
     }),
   ]
@@ -222,35 +242,43 @@ function createTitleDateParagraph(
   keepNext = false,
 ): Paragraph {
   const rtl = isRtl(settings)
-  const contentWidth = getContentWidthTwips(settings)
+  const hasTitle = leftText.trim().length > 0
+  const hasDate = rightText.trim().length > 0
+  const lineHeight = Math.max(leftStyle.lineHeight, rightStyle.lineHeight)
 
-  if (rtl) {
+  if (!hasTitle || !hasDate) {
+    const style = hasTitle ? leftStyle : rightStyle
+    const text = hasTitle ? leftText : rightText
     return paragraph(settings, {
-      leftTabStop: 0,
-      children: [
-        ...inlineRuns(rightText, rightStyle, settings),
-        new TextRun({ children: [new Tab()], rightToLeft: true }),
-        ...inlineRuns(leftText, leftStyle, settings),
-      ],
-      spacing: {
-        before: ptToDocxSpacing(spacing.before),
-        after: ptToDocxSpacing(spacing.after),
-      },
+      children: inlineRuns(text, style, settings),
+      alignment: hasDate
+        ? rtl
+          ? AlignmentType.LEFT
+          : AlignmentType.RIGHT
+        : rtl
+          ? AlignmentType.RIGHT
+          : AlignmentType.LEFT,
+      spacing: docxLineSpacing(lineHeight, spacing),
       keepNext,
     })
   }
 
   return paragraph(settings, {
-    rightTabStop: contentWidth,
     children: [
       ...inlineRuns(leftText, leftStyle, settings),
-      new TextRun({ children: [new Tab()] }),
+      new TextRun({
+        children: [
+          new PositionalTab({
+            alignment: rtl ? PositionalTabAlignment.LEFT : PositionalTabAlignment.RIGHT,
+            relativeTo: PositionalTabRelativeTo.MARGIN,
+            leader: PositionalTabLeader.NONE,
+          }),
+        ],
+        rightToLeft: false,
+      }),
       ...inlineRuns(rightText, rightStyle, settings),
     ],
-    spacing: {
-      before: ptToDocxSpacing(spacing.before),
-      after: ptToDocxSpacing(spacing.after),
-    },
+    spacing: docxLineSpacing(lineHeight, spacing),
     keepNext,
   })
 }
@@ -265,10 +293,7 @@ function subSectionToParagraphs(subSection: SubSection, settings: CvSettings): P
       return [
         paragraph(settings, {
           children: inlineRuns(subSection.text, fonts.body, settings),
-          spacing: {
-            before: ptToDocxSpacing(paragraphSpacing.before),
-            after: ptToDocxSpacing(paragraphSpacing.after),
-          },
+          spacing: docxLineSpacing(fonts.body, paragraphSpacing),
         }),
       ]
     }
@@ -295,10 +320,7 @@ function subSectionToParagraphs(subSection: SubSection, settings: CvSettings): P
       return [
         paragraph(settings, {
           children: inlineRuns(subSection.text, fonts.body, settings),
-          spacing: {
-            before: ptToDocxSpacing(lineSpacing.before),
-            after: ptToDocxSpacing(lineSpacing.after),
-          },
+          spacing: docxLineSpacing(fonts.body, lineSpacing),
         }),
       ]
     }
@@ -315,10 +337,7 @@ function subSectionToParagraphs(subSection: SubSection, settings: CvSettings): P
               color: fonts.sectionHeader.color.replace('#', ''),
             },
           },
-          spacing: {
-            before: ptToDocxSpacing(separatorSpacing.before),
-            after: ptToDocxSpacing(separatorSpacing.after),
-          },
+          spacing: docxLineSpacing(fonts.body, separatorSpacing),
         }),
       ]
     }
@@ -333,10 +352,7 @@ function subSectionToParagraphs(subSection: SubSection, settings: CvSettings): P
         return paragraph(settings, {
           children: inlineRuns(item, fonts.listItem, settings),
           bullet: { level: 0 },
-          spacing: {
-            before: ptToDocxSpacing(bulletSpacing.before),
-            after: ptToDocxSpacing(bulletSpacing.after),
-          },
+          spacing: docxLineSpacing(fonts.listItem, bulletSpacing),
         })
       })
     }
@@ -362,10 +378,7 @@ function subSectionToParagraphs(subSection: SubSection, settings: CvSettings): P
             }),
             ...inlineRuns(item, fonts.listItem, settings),
           ],
-          spacing: {
-            before: ptToDocxSpacing(bulletSpacing.before),
-            after: ptToDocxSpacing(bulletSpacing.after),
-          },
+          spacing: docxLineSpacing(fonts.listItem, bulletSpacing),
         })
       })
     }
@@ -393,10 +406,7 @@ function subSectionToParagraphs(subSection: SubSection, settings: CvSettings): P
         paragraphs.push(
           paragraph(settings, {
             children: inlineRuns(subSection.context, fonts.entryContext, settings),
-            spacing: {
-              before: ptToDocxSpacing(contextSpacing.before),
-              after: ptToDocxSpacing(contextSpacing.after),
-            },
+            spacing: docxLineSpacing(fonts.entryContext, contextSpacing),
           }),
         )
       }
@@ -412,10 +422,7 @@ function subSectionToParagraphs(subSection: SubSection, settings: CvSettings): P
             return paragraph(settings, {
               children: inlineRuns(item, fonts.listItem, settings),
               bullet: { level: 0 },
-              spacing: {
-                before: ptToDocxSpacing(bulletSpacing.before),
-                after: ptToDocxSpacing(bulletSpacing.after),
-              },
+              spacing: docxLineSpacing(fonts.listItem, bulletSpacing),
             })
           }),
       )

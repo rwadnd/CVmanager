@@ -98,8 +98,11 @@ export function CustomFontsManager({ fonts, onChange }: CustomFontsManagerProps)
                     <span>{font.fileName}</span>
                     {!font.embeddable && <span className="custom-fonts-badge">Preview only</span>}
                   </div>
-                  <p className="custom-fonts-preview" style={{ fontFamily: `"${font.familyName}", sans-serif` }}>
-                    The quick brown fox jumps over the lazy dog
+                  <p
+                    className="custom-fonts-preview"
+                    style={{ fontFamily: `"${font.familyName.replace(/"/g, '\\"')}"` }}
+                  >
+                    أبجد هوّز حطي / The quick brown fox
                   </p>
                 </div>
                 <button

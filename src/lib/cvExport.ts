@@ -4,6 +4,7 @@ import type { CvSettings } from '../types/settings'
 import { exportCvToWord } from './cvDocument'
 import { exportCvToPdf } from './cvPdf'
 import { parseInlineText, stripInlineMarkup } from './inlineTextFormat'
+import { collectReferencedCustomFonts, fontFaceCss } from './customFonts'
 import { settingsToPageStyle } from './settingsStyle'
 import { documentLang, isRtl } from './textDirection'
 import { saveText } from './saveFile'
@@ -177,6 +178,9 @@ export function buildCvHtml(
   const styleEntries = Object.entries(pageStyle)
     .map(([key, value]) => `${key}: ${value};`)
     .join('\n      ')
+  const customFontFaces = collectReferencedCustomFonts(settings, customFonts)
+    .map((font) => fontFaceCss(font))
+    .join('\n      ')
 
   const body = [
     renderHeaderHtml(cv),
@@ -192,6 +196,7 @@ export function buildCvHtml(
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(stripInlineMarkup(cv.header.fullName) || 'CV')}</title>
     <style>
+      ${customFontFaces}
       :root {
         ${styleEntries}
       }
@@ -200,6 +205,7 @@ export function buildCvHtml(
         padding: 2rem;
         background: #e8eaed;
         font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+        font-synthesis: weight style;
       }
       .cv-page {
         max-width: 210mm;
@@ -239,6 +245,7 @@ export function buildCvHtml(
         border-bottom: 1px solid var(--font-sectionHeader-color, #3f3f46);
         font-family: var(--font-sectionHeader-family);
         font-size: var(--font-sectionHeader-size);
+        font-weight: var(--font-sectionHeader-weight);
         text-transform: ${rtl ? 'none' : 'uppercase'};
         color: var(--font-sectionHeader-color);
       }
@@ -250,12 +257,39 @@ export function buildCvHtml(
       }
       ul, ol { margin: 0; padding-inline-start: 1.15rem; padding-left: 0; }
       .cv-entry-head {
-        display: flex;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) max-content;
+        grid-template-areas: "title date";
+        direction: ltr;
         align-items: baseline;
-        gap: 1rem;
+        column-gap: 1rem;
+        width: 100%;
       }
-      .cv-entry-date { font-style: italic; white-space: nowrap; }
+      [dir="rtl"] .cv-entry-head {
+        grid-template-columns: max-content minmax(0, 1fr);
+        grid-template-areas: "date title";
+      }
+      .cv-entry-title, .cv-block-header-title {
+        grid-area: title;
+        min-width: 0;
+        unicode-bidi: isolate;
+        text-align: left;
+      }
+      [dir="rtl"] .cv-entry-title, [dir="rtl"] .cv-block-header-title {
+        direction: rtl;
+        text-align: right;
+      }
+      .cv-entry-date {
+        grid-area: date;
+        font-style: italic;
+        white-space: nowrap;
+        unicode-bidi: isolate;
+        text-align: right;
+      }
+      [dir="rtl"] .cv-entry-date {
+        direction: rtl;
+        text-align: left;
+      }
       .cv-inline-bold { font-weight: 700; }
       .cv-inline-italic { font-style: italic; }
       .cv-inline-underline { text-decoration: underline; }

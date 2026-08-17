@@ -114,12 +114,12 @@ function registerCustomFonts(
       continue
     }
 
-    const vfsName = `${font.id}.ttf`
+    const vfsName = `${font.id}.${font.format === 'opentype' ? 'otf' : 'ttf'}`
     doc.addFileToVFS(vfsName, font.dataBase64)
-    doc.addFont(vfsName, font.id, 'normal')
-    doc.addFont(vfsName, font.id, 'bold')
-    doc.addFont(vfsName, font.id, 'italic')
-    doc.addFont(vfsName, font.id, 'bolditalic')
+    doc.addFont(vfsName, font.id, 'normal', 'normal', 'Identity-H')
+    doc.addFont(vfsName, font.id, 'bold', 'bold', 'Identity-H')
+    doc.addFont(vfsName, font.id, 'italic', 'normal', 'Identity-H')
+    doc.addFont(vfsName, font.id, 'bolditalic', 'bold', 'Identity-H')
     fontFamilyToId.set(font.familyName, font.id)
   }
 
@@ -180,8 +180,7 @@ function mapStandardFont(family: string): PdfStandardFont {
   if (
     lower.includes('time') ||
     lower.includes('georgia') ||
-    lower.includes('garamond') ||
-    lower.includes('arabic')
+    lower.includes('garamond')
   ) {
     return 'times'
   }
@@ -403,8 +402,10 @@ function drawTitleDateRow(
   ensureSpace(ctx, rowHeight)
 
   if (titleText) {
+    applyFont(ctx, dateStyle, { bold: false, italic: dateStyle.fontStyle === 'italic' })
+    const dateWidth = dateText ? ctx.doc.getTextWidth(dateText) + 4 : 0
     drawSegmentLine(ctx, parseInlineText(titleText), titleStyle, ctx.y, {
-      maxWidth: ctx.contentWidth,
+      maxWidth: Math.max(ctx.contentWidth - dateWidth, ctx.contentWidth * 0.5),
     })
   }
 
